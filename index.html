@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Two-A-Day · Mobility Reset</title>
+<style>
+  :root{
+    --ink:#eef0f3;
+    --ink-dim:#8d94a3;
+    --ink-faint:#565d6b;
+    --base:#0f1216;
+    --panel:#171b21;
+    --panel-2:#1d222a;
+    --line:#262c36;
+    --am:#e8a33d;
+    --am-dim:#4a3b22;
+    --pm:#6f7bdb;
+    --pm-dim:#2a2c47;
+    --good:#5cc98a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--base);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    overscroll-behavior-y:contain;
+    padding-bottom:40px;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:0 18px;}
+
+  /* ---- Header / scoreboard ---- */
+  header{
+    padding:22px 18px 14px;
+    display:flex; align-items:flex-start; justify-content:space-between;
+  }
+  .brand{display:flex; flex-direction:column;}
+  .brand .kicker{
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ink-faint); font-weight:600; margin-bottom:2px;
+  }
+  .brand h1{
+    margin:0; font-size:22px; font-weight:800; letter-spacing:-0.01em;
+    font-family:Georgia, "Iowan Old Style", ui-serif, serif;
+  }
+  .streak{
+    text-align:right; font-variant-numeric:tabular-nums;
+  }
+  .streak .num{font-size:22px; font-weight:800; font-family:Georgia, ui-serif, serif;}
+  .streak .lbl{font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-faint);}
+
+  /* ---- Session toggle (scoreboard style) ---- */
+  .toggle{
+    margin:8px 18px 18px;
+    display:grid; grid-template-columns:1fr 1fr;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .toggle button{
+    border:none; background:transparent; color:var(--ink-dim);
+    padding:14px 10px; font-size:13px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    font-family:inherit;
+  }
+  .toggle button .sub{font-size:10px; font-weight:500; letter-spacing:.02em; text-transform:none; opacity:.75;}
+  .toggle button.active.am{background:linear-gradient(180deg,var(--am-dim),transparent); color:var(--am);}
+  .toggle button.active.pm{background:linear-gradient(180deg,var(--pm-dim),transparent); color:var(--pm);}
+
+  /* ---- Clock / progress ---- */
+  .clockcard{
+    margin:0 18px 18px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:20px;
+    display:flex; align-items:center; gap:18px;
+  }
+  .dial{
+    position:relative; width:84px; height:84px; flex:none;
+  }
+  .dial svg{transform:rotate(-90deg);}
+  .dial .center{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:Georgia, ui-serif, serif; font-size:19px; font-weight:800;
+    font-variant-numeric:tabular-nums;
+  }
+  .clockcard .info{flex:1; min-width:0;}
+  .clockcard .info .status{font-size:14px; font-weight:700; margin-bottom:3px;}
+  .clockcard .info .desc{font-size:12.5px; color:var(--ink-dim); line-height:1.4;}
+
+  /* ---- Exercise list ---- */
+  .list{margin:0 18px; display:flex; flex-direction:column; gap:10px;}
+  .ex{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 14px;
+    display:flex; align-items:center; gap:12px;
+    transition:border-color .2s, background .2s;
+  }
+  .ex.done{border-color:var(--good); background:linear-gradient(180deg,rgba(92,201,138,.08),transparent);}
+  .ex.current{border-color:var(--accent, var(--am));}
+  .ex .num{
+    width:26px; height:26px; border-radius:8px; flex:none;
+    background:var(--panel-2); display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;
+  }
+  .ex.done .num{background:var(--good); color:#0f1216;}
+  .ex .body{flex:1; min-width:0;}
+  .ex .name{font-size:14.5px; font-weight:700; display:flex; align-items:center; gap:6px;}
+  .ex .cue{font-size:12px; color:var(--ink-dim); margin-top:2px; line-height:1.4;}
+  .roller-tag{
+    font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+    background:var(--panel-2); color:var(--ink-dim); padding:2px 6px; border-radius:6px;
+    border:1px solid var(--line);
+  }
+  .ex .time{
+    font-size:13px; font-weight:700; color:var(--ink-faint);
+    font-variant-numeric:tabular-nums; flex:none;
+  }
+  .ex.current .time{color:var(--accent, var(--am));}
+
+  /* ---- Big timer overlay ---- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,18,22,.97);
+    display:none; align-items:center; justify-content:center; flex-direction:column;
+    z-index:50; padding:24px;
+  }
+  .overlay.show{display:flex;}
+  .overlay .kicker{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); font-weight:700;}
+  .overlay .name{font-size:22px; font-weight:800; margin:10px 0 4px; text-align:center; font-family:Georgia, ui-serif, serif;}
+  .overlay .cue{font-size:14px; color:var(--ink-dim); text-align:center; max-width:320px; line-height:1.5; margin-bottom:26px;}
+  .overlay .bigtime{
+    font-size:74px; font-weight:800; font-variant-numeric:tabular-nums;
+    font-family:Georgia, ui-serif, serif; letter-spacing:-.02em;
+  }
+  .overlay .ring{position:relative; width:220px; height:220px; margin-bottom:8px;}
+  .overlay .ring svg{transform:rotate(-90deg); width:100%; height:100%;}
+  .overlay .ring .center{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;}
+  .overlay .controls{display:flex; gap:12px; margin-top:28px;}
+  .overlay button{
+    border:none; border-radius:12px; padding:13px 20px; font-size:14px; font-weight:700;
+    font-family:inherit; color:var(--ink);
+  }
+  .btn-ghost{background:var(--panel-2); border:1px solid var(--line) !important;}
+  .btn-primary{background:var(--accent, var(--am)); color:#0f1216 !important;}
+  .btn-close{
+    position:absolute; top:20px; right:20px; background:transparent; border:none;
+    color:var(--ink-faint); font-size:20px; padding:8px;
+  }
+
+  /* ---- Footer / complete state ---- */
+  .complete-banner{
+    margin:16px 18px 0; padding:16px; border-radius:14px;
+    background:linear-gradient(180deg,rgba(92,201,138,.12),transparent);
+    border:1px solid var(--good); text-align:center;
+  }
+  .complete-banner .t{font-weight:800; font-size:15px; color:var(--good);}
+  .complete-banner .s{font-size:12.5px; color:var(--ink-dim); margin-top:2px;}
+
+  .weekstrip{
+    margin:22px 18px 0; display:flex; justify-content:space-between; gap:6px;
+  }
+  .day{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .day .dlabel{font-size:10px; color:var(--ink-faint); font-weight:700; text-transform:uppercase;}
+  .day .pips{display:flex; gap:3px;}
+  .pip{width:8px; height:8px; border-radius:50%; background:var(--panel-2); border:1px solid var(--line);}
+  .pip.am-done{background:var(--am); border-color:var(--am);}
+  .pip.pm-done{background:var(--pm); border-color:var(--pm);}
+
+  .resetlink{
+    text-align:center; margin-top:26px;
+  }
+  .resetlink button{
+    background:transparent; border:none; color:var(--ink-faint); font-size:11.5px;
+    text-decoration:underline; font-family:inherit;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="kicker" id="dateLabel">—</div>
+      <h1>Two-A-Day</h1>
+    </div>
+    <div class="streak">
+      <div class="num" id="streakNum">0</div>
+      <div class="lbl">day streak</div>
+    </div>
+  </header>
+
+  <div class="toggle">
+    <button id="btnAM" class="am">AM <span class="sub">Wake &amp; Activate</span></button>
+    <button id="btnPM" class="pm">PM <span class="sub">Wind Down</span></button>
+  </div>
+
+  <div class="clockcard">
+    <div class="dial">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="36" fill="none" stroke="#262c36" stroke-width="8"/>
+        <circle id="dialRing" cx="42" cy="42" r="36" fill="none" stroke="#e8a33d" stroke-width="8"
+          stroke-dasharray="226" stroke-dashoffset="226" stroke-linecap="round"/>
+      </svg>
+      <div class="center" id="dialCount">0/10</div>
+    </div>
+    <div class="info">
+      <div class="status" id="sessionStatus">10 minutes. Every rep is one minute.</div>
+      <div class="desc" id="sessionDesc">Tap an exercise to start its clock. It'll auto-advance when the minute's up.</div>
+    </div>
+  </div>
+
+  <div id="completeBanner" class="complete-banner" style="display:none;">
+    <div class="t" id="completeTitle">Session logged ✓</div>
+    <div class="s" id="completeSub">Nice work. See you tonight.</div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="weekstrip" id="weekstrip"></div>
+
+  <div class="resetlink"><button id="resetBtn">reset today</button></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <button class="btn-close" id="closeOverlay">✕</button>
+  <div class="kicker" id="ovKicker">EXERCISE 1 OF 10</div>
+  <div class="name" id="ovName">Diaphragmatic Breathing</div>
+  <div class="cue" id="ovCue">Slow belly breaths.</div>
+  <div class="ring">
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#262c36" stroke-width="10"/>
+      <circle id="ovRing" cx="100" cy="100" r="88" fill="none" stroke="#e8a33d" stroke-width="10"
+        stroke-dasharray="553" stroke-dashoffset="0" stroke-linecap="round"/>
+    </svg>
+    <div class="center"><div class="bigtime" id="ovTime">1:00</div></div>
+  </div>
+  <div class="controls">
+    <button class="btn-ghost" id="ovSkipBack">‹ Prev</button>
+    <button class="btn-primary" id="ovPause">Pause</button>
+    <button class="btn-ghost" id="ovSkipFwd">Next ›</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'mobilityTracker_v1';
+  const beep = (()=>{
+    let ctx;
+    return function(freq=880, dur=0.12){
+      try{
+        ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = freq; o.type='sine';
+        o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime+0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+dur);
+        o.start(); o.stop(ctx.currentTime+dur+0.02);
+      }catch(e){}
+    };
+  })();
+
+  const ROUTINES = {
+    am: [
+      {name:"Diaphragmatic Breathing + Pelvic Tilts", sec:60, roller:false,
+        cue:"Standing or lying, slow belly breaths. Gentle posterior pelvic tilts. Wake the core, not the back."},
+      {name:"Cat–Cow", sec:60, roller:false,
+        cue:"Slow, controlled range. Move from the whole spine, not just the low back."},
+      {name:"Roller: T-Spine Extension", sec:60, roller:true,
+        cue:"Roller across upper back, hands behind head, extend over it. Keep ribs down."},
+      {name:"Roller: Quads", sec:60, roller:true,
+        cue:"Front of thighs, slow pass. Pause on tender spots 5–10s."},
+      {name:"Roller: Glutes (light)", sec:60, roller:true,
+        cue:"Seated on roller, one side at a time. Light pressure — this is a wake-up, not a deep release."},
+      {name:"World's Greatest Stretch", sec:60, roller:false,
+        cue:"30s per side: lunge, hand down, rotate up toward the sky. Hips and T-spine, not low back."},
+      {name:"90/90 Hip Switches", sec:60, roller:false,
+        cue:"Seated, rotate knees side to side under control. Tall spine throughout."},
+      {name:"Ankle Circles + Calf Raises", sec:60, roller:false,
+        cue:"Standing. 10 circles each direction per ankle, then slow calf raises."},
+      {name:"Standing Glute Med Activation", sec:60, roller:false,
+        cue:"Monster walk in place / standing clamshell feel. Light, fast, this is activation not fatigue."},
+      {name:"Standing Sciatic Nerve Floss", sec:60, roller:false,
+        cue:"Hinge slightly, extend one knee while tipping chin up, then reverse. Gentle glide, no stretch-and-hold."},
+    ],
+    pm: [
+      {name:"Roller: Calves", sec:60, roller:true,
+        cue:"Slow pass top to bottom each leg. Cross opposite leg over for more pressure if needed."},
+      {name:"Roller: Glutes", sec:60, roller:true,
+        cue:"Seated, work both sides. Breathe into any tight spots — this one can go deeper than the AM pass."},
+      {name:"Supine 90/90 Breathing", sec:60, roller:false,
+        cue:"Feet on wall/chair, low back flat on floor. Long exhales, reset the diaphragm."},
+      {name:"McGill Curl-Up", sec:60, roller:false,
+        cue:"One knee bent, hands under low back. Brace and lift shoulders slightly — spine stays neutral, no rounding."},
+      {name:"Bird Dog", sec:60, roller:false,
+        cue:"Opposite arm/leg extend, slow and controlled. Flat back throughout, alternate sides."},
+      {name:"Side Plank (short holds)", sec:60, roller:false,
+        cue:"Both sides, from knees if needed. Quality over duration — this is the third of the Big 3."},
+      {name:"Supine Figure-4 Stretch", sec:60, roller:false,
+        cue:"30s per side. Ankle on opposite knee, pull thigh toward chest. Low back stays on the floor."},
+      {name:"Single Knee-to-Chest", sec:60, roller:false,
+        cue:"30s per side, gentle. Other leg stays bent, foot flat — don't flatten the low back hard into the floor."},
+      {name:"Supine Sciatic Nerve Floss", sec:60, roller:false,
+        cue:"Knee to chest, slowly extend the leg toward the ceiling and back. Glide, don't hold a stretch."},
+      {name:"Legs-Up-The-Wall + Box Breathing", sec:60, roller:false,
+        cue:"4-count in, 4 hold, 4 out, 4 hold. Let the whole day drain out through your feet."},
+    ]
+  };
+
+  const SESSION_META = {
+    am: {accent:'--am', label:'AM · Wake & Activate', done:'Morning session logged ✓', sub:"You're primed. Have a good one."},
+    pm: {accent:'--pm', label:'PM · Wind Down', done:'Evening session logged ✓', sub:'Lights out soon. Sleep well.'}
+  };
+
+  let state = load();
+  let session = (new Date().getHours() < 15) ? 'am' : 'pm';
+  let timer = null;
+  let ovIndex = 0;
+  let ovRemaining = 0;
+  let ovRunning = false;
+
+  function todayKey(){
+    const d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {days:{}};
+    }catch(e){ return {days:{}}; }
+  }
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function getDay(key){
+    if(!state.days[key]) state.days[key] = {am:[], pm:[]};
+    return state.days[key];
+  }
+
+  function accentVar(){ return getComputedStyle(document.documentElement).getPropertyValue(SESSION_META[session].accent).trim(); }
+
+  function render(){
+    const d = new Date();
+    document.getElementById('dateLabel').textContent = d.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'});
+    document.getElementById('btnAM').classList.toggle('active', session==='am');
+    document.getElementById('btnPM').classList.toggle('active', session==='pm');
+
+    const accent = accentVar();
+    document.documentElement.style.setProperty('--accent', accent);
+
+    const routine = ROUTINES[session];
+    const dayData = getDay(todayKey());
+    const doneList = dayData[session];
+
+    document.getElementById('sessionStatus').textContent = SESSION_META[session].label + ' — 10 min';
+    document.getElementById('sessionDesc').textContent = session==='am'
+      ? "Tap an exercise to start its clock. It'll auto-advance when the minute's up."
+      : "Same drill, lower gear. Tap in, let each one run out, wind down.";
+
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+    routine.forEach((ex, i)=>{
+      const isDone = doneList.includes(i);
+      const row = document.createElement('div');
+      row.className = 'ex' + (isDone ? ' done':'');
+      row.innerHTML = `
+        <div class="num">${isDone ? '✓' : i+1}</div>
+        <div class="body">
+          <div class="name">${ex.name} ${ex.roller ? '<span class="roller-tag">roller</span>':''}</div>
+          <div class="cue">${ex.cue}</div>
+        </div>
+        <div class="time">1:00</div>
+      `;
+      row.addEventListener('click', ()=> openOverlay(i));
+      list.appendChild(row);
+    });
+
+    document.getElementById('dialCount').textContent = doneList.length+'/10';
+    const ring = document.getElementById('dialRing');
+    const circumference = 226;
+    ring.setAttribute('stroke', accent);
+    ring.setAttribute('stroke-dashoffset', circumference - (circumference * doneList.length/10));
+
+    const banner = document.getElementById('completeBanner');
+    if(doneList.length >= 10){
+      banner.style.display = 'block';
+      document.getElementById('completeTitle').textContent = SESSION_META[session].done;
+      document.getElementById('completeSub').textContent = SESSION_META[session].sub;
+    } else {
+      banner.style.display = 'none';
+    }
+
+    renderStreak();
+    renderWeek();
+  }
+
+  function renderStreak(){
+    // streak = consecutive days where BOTH am and pm have 10 completions
+    let streak = 0;
+    let d = new Date();
+    while(true){
+      const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const day = state.days[key];
+      const complete = day && day.am.length>=10 && day.pm.length>=10;
+      if(key === todayKey()){
+        // today doesn't need to be complete yet to not break streak display, but only counts if complete
+        if(complete) streak++;
+        d.setDate(d.getDate()-1);
+        continue;
+      }
+      if(complete){ streak++; d.setDate(d.getDate()-1); }
+      else break;
+    }
+    document.getElementById('streakNum').textContent = streak;
+  }
+
+  function renderWeek(){
+    const strip = document.getElementById('weekstrip');
+    strip.innerHTML = '';
+    const labels = ['S','M','T','W','T','F','S'];
+    const today = new Date();
+    const start = new Date(today);
+    start.setDate(today.getDate() - today.getDay());
+    for(let i=0;i<7;i++){
+      const d = new Date(start);
+      d.setDate(start.getDate()+i);
+      const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const day = state.days[key] || {am:[],pm:[]};
+      const el = document.createElement('div');
+      el.className = 'day';
+      el.innerHTML = `
+        <div class="pips">
+          <div class="pip ${day.am.length>=10?'am-done':''}"></div>
+          <div class="pip ${day.pm.length>=10?'pm-done':''}"></div>
+        </div>
+        <div class="dlabel">${labels[i]}</div>
+      `;
+      strip.appendChild(el);
+    }
+  }
+
+  document.getElementById('btnAM').addEventListener('click', ()=>{ session='am'; render(); });
+  document.getElementById('btnPM').addEventListener('click', ()=>{ session='pm'; render(); });
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    if(!confirm('Clear today\'s progress for both sessions?')) return;
+    state.days[todayKey()] = {am:[], pm:[]};
+    save(); render();
+  });
+
+  // ---- Overlay timer ----
+  const overlay = document.getElementById('overlay');
+  function openOverlay(i){
+    ovIndex = i;
+    ovRemaining = ROUTINES[session][i].sec;
+    ovRunning = true;
+    document.documentElement.style.setProperty('--accent', accentVar());
+    updateOverlay();
+    overlay.classList.add('show');
+    tick();
+  }
+  function updateOverlay(){
+    const ex = ROUTINES[session][ovIndex];
+    document.getElementById('ovKicker').textContent = `EXERCISE ${ovIndex+1} OF 10 · ${session.toUpperCase()}`;
+    document.getElementById('ovName').textContent = ex.name + (ex.roller ? ' 🎯 roller':'');
+    document.getElementById('ovCue').textContent = ex.cue;
+    const m = Math.floor(ovRemaining/60), s = ovRemaining%60;
+    document.getElementById('ovTime').textContent = m+':'+String(s).padStart(2,'0');
+    const circumference = 553;
+    const pct = ovRemaining / ex.sec;
+    document.getElementById('ovRing').setAttribute('stroke-dashoffset', circumference * (1-pct));
+    document.getElementById('ovRing').setAttribute('stroke', accentVar());
+    document.getElementById('ovPause').textContent = ovRunning ? 'Pause' : 'Resume';
+  }
+  function tick(){
+    clearInterval(timer);
+    if(!ovRunning) return;
+    timer = setInterval(()=>{
+      ovRemaining--;
+      if(ovRemaining <= 3 && ovRemaining > 0) beep(660,0.08);
+      if(ovRemaining <= 0){
+        beep(880,0.18);
+        markDone(ovIndex);
+        clearInterval(timer);
+        if(ovIndex < ROUTINES[session].length-1){
+          setTimeout(()=> openOverlay(ovIndex+1), 500);
+        } else {
+          setTimeout(()=>{ overlay.classList.remove('show'); render(); }, 600);
+        }
+        return;
+      }
+      updateOverlay();
+    },1000);
+  }
+  function markDone(i){
+    const dayData = getDay(todayKey());
+    if(!dayData[session].includes(i)) dayData[session].push(i);
+    save(); render();
+  }
+  document.getElementById('ovPause').addEventListener('click', ()=>{
+    ovRunning = !ovRunning;
+    updateOverlay();
+    if(ovRunning) tick(); else clearInterval(timer);
+  });
+  document.getElementById('ovSkipFwd').addEventListener('click', ()=>{
+    clearInterval(timer);
+    if(ovIndex < ROUTINES[session].length-1) openOverlay(ovIndex+1);
+    else { overlay.classList.remove('show'); render(); }
+  });
+  document.getElementById('ovSkipBack').addEventListener('click', ()=>{
+    clearInterval(timer);
+    if(ovIndex > 0) openOverlay(ovIndex-1);
+  });
+  document.getElementById('closeOverlay').addEventListener('click', ()=>{
+    clearInterval(timer);
+    overlay.classList.remove('show');
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
