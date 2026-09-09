@@ -44,6 +44,9 @@
     margin:0; font-size:22px; font-weight:800; letter-spacing:-0.01em;
     font-family:Georgia, "Iowan Old Style", ui-serif, serif;
   }
+  .brand .tagline{
+    font-size:11px; color:var(--ink-faint); font-weight:600; margin-top:3px;
+  }
   .streak{
     text-align:right; font-variant-numeric:tabular-nums;
   }
@@ -114,11 +117,12 @@
   .ex .body{flex:1; min-width:0;}
   .ex .name{font-size:14.5px; font-weight:700; display:flex; align-items:center; gap:6px;}
   .ex .cue{font-size:12px; color:var(--ink-dim); margin-top:2px; line-height:1.4;}
-  .roller-tag{
+  .tag{
     font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
     background:var(--panel-2); color:var(--ink-dim); padding:2px 6px; border-radius:6px;
     border:1px solid var(--line);
   }
+  .tag.fascia{color:#c98ee0; border-color:#3a2c47;}
   .ex .time{
     font-size:13px; font-weight:700; color:var(--ink-faint);
     font-variant-numeric:tabular-nums; flex:none;
@@ -191,6 +195,7 @@
     <div class="brand">
       <div class="kicker" id="dateLabel">—</div>
       <h1>Two-A-Day</h1>
+      <div class="tagline">Low back · hip flexors · hamstrings</div>
     </div>
     <div class="streak">
       <div class="num" id="streakNum">0</div>
@@ -271,48 +276,48 @@
 
   const ROUTINES = {
     am: [
-      {name:"Diaphragmatic Breathing + Pelvic Tilts", sec:60, roller:false,
-        cue:"Standing or lying, slow belly breaths. Gentle posterior pelvic tilts. Wake the core, not the back."},
-      {name:"Cat–Cow", sec:60, roller:false,
-        cue:"Slow, controlled range. Move from the whole spine, not just the low back."},
-      {name:"Roller: T-Spine Extension", sec:60, roller:true,
-        cue:"Roller across upper back, hands behind head, extend over it. Keep ribs down."},
-      {name:"Roller: Quads", sec:60, roller:true,
-        cue:"Front of thighs, slow pass. Pause on tender spots 5–10s."},
-      {name:"Roller: Glutes (light)", sec:60, roller:true,
-        cue:"Seated on roller, one side at a time. Light pressure — this is a wake-up, not a deep release."},
-      {name:"World's Greatest Stretch", sec:60, roller:false,
-        cue:"30s per side: lunge, hand down, rotate up toward the sky. Hips and T-spine, not low back."},
-      {name:"90/90 Hip Switches", sec:60, roller:false,
-        cue:"Seated, rotate knees side to side under control. Tall spine throughout."},
-      {name:"Ankle Circles + Calf Raises", sec:60, roller:false,
-        cue:"Standing. 10 circles each direction per ankle, then slow calf raises."},
-      {name:"Standing Glute Med Activation", sec:60, roller:false,
-        cue:"Monster walk in place / standing clamshell feel. Light, fast, this is activation not fatigue."},
-      {name:"Standing Sciatic Nerve Floss", sec:60, roller:false,
+      {name:"Diaphragmatic Breathing + Pelvic Tilts", sec:45, tags:[],
+        cue:"Standing or lying, slow belly breaths. Gentle posterior pelvic tilts. Wake the low back, not brace it."},
+      {name:"Cat–Cow", sec:45, tags:[],
+        cue:"Slow, controlled range. Move from the whole spine — this is your low-back systems check."},
+      {name:"Roller: T-Spine + Thoracolumbar Fascia", sec:60, tags:["roller","fascia"],
+        cue:"Roll upper back, hands behind head, extend over it. This sheet of fascia runs straight into your low back."},
+      {name:"Roller: Quads & Hip Flexor (TFL)", sec:75, tags:["roller","fascia"],
+        cue:"Slow pass, front of thigh into the hip crease. Pause on tender spots — this fascia line feeds hip flexor length directly."},
+      {name:"Roller: Hamstrings", sec:60, tags:["roller","fascia"],
+        cue:"Slow pass back of thigh, knee slightly bent. Pause where it's tight, breathe through it — don't rush the pass."},
+      {name:"World's Greatest Stretch", sec:60, tags:[],
+        cue:"30s per side: lunge, hand down, rotate up toward the sky. Hip flexor and T-spine, low back stays quiet."},
+      {name:"Half-Kneeling Hip Flexor Stretch + Reach", sec:60, tags:["fascia"],
+        cue:"30s per side: back knee down, tuck pelvis under, reach same-side arm overhead. Chases the front-hip fascia line up into the lat."},
+      {name:"Standing Hamstring Sweep", sec:45, tags:[],
+        cue:"Alternating toe-touch reaches or leg swings. Dynamic, not a hold — this is priming, not stretching."},
+      {name:"Standing Sciatic Nerve Floss", sec:60, tags:[],
         cue:"Hinge slightly, extend one knee while tipping chin up, then reverse. Gentle glide, no stretch-and-hold."},
+      {name:"Standing Low Back Side Reach", sec:60, tags:["fascia"],
+        cue:"30s per side: reach overhead and lean into a side bend with a slight rotation. Opens the QL/low-back fascia before you move."},
     ],
     pm: [
-      {name:"Roller: Calves", sec:60, roller:true,
-        cue:"Slow pass top to bottom each leg. Cross opposite leg over for more pressure if needed."},
-      {name:"Roller: Glutes", sec:60, roller:true,
-        cue:"Seated, work both sides. Breathe into any tight spots — this one can go deeper than the AM pass."},
-      {name:"Supine 90/90 Breathing", sec:60, roller:false,
-        cue:"Feet on wall/chair, low back flat on floor. Long exhales, reset the diaphragm."},
-      {name:"McGill Curl-Up", sec:60, roller:false,
-        cue:"One knee bent, hands under low back. Brace and lift shoulders slightly — spine stays neutral, no rounding."},
-      {name:"Bird Dog", sec:60, roller:false,
-        cue:"Opposite arm/leg extend, slow and controlled. Flat back throughout, alternate sides."},
-      {name:"Side Plank (short holds)", sec:60, roller:false,
-        cue:"Both sides, from knees if needed. Quality over duration — this is the third of the Big 3."},
-      {name:"Supine Figure-4 Stretch", sec:60, roller:false,
-        cue:"30s per side. Ankle on opposite knee, pull thigh toward chest. Low back stays on the floor."},
-      {name:"Single Knee-to-Chest", sec:60, roller:false,
-        cue:"30s per side, gentle. Other leg stays bent, foot flat — don't flatten the low back hard into the floor."},
-      {name:"Supine Sciatic Nerve Floss", sec:60, roller:false,
-        cue:"Knee to chest, slowly extend the leg toward the ceiling and back. Glide, don't hold a stretch."},
-      {name:"Legs-Up-The-Wall + Box Breathing", sec:60, roller:false,
-        cue:"4-count in, 4 hold, 4 out, 4 hold. Let the whole day drain out through your feet."},
+      {name:"Roller: Hamstrings (slow)", sec:60, tags:["roller","fascia"],
+        cue:"Really slow pass, back of thigh. Let gravity do the work, not muscle effort — this is release, not warm-up."},
+      {name:"Roller: Glutes & Piriformis", sec:60, tags:["roller","fascia"],
+        cue:"Sit into it, both sides. Breathe long and slow into whatever's tight — no rushing the pass."},
+      {name:"Roller: Hip Flexor & Quad", sec:60, tags:["roller","fascia"],
+        cue:"Front of thigh into the hip crease. Slow, sustained pressure, easy breathing."},
+      {name:"Supine 90/90 Breathing", sec:60, tags:[],
+        cue:"Feet on wall or chair, low back flat. Exhale longer than you inhale — this is the vagal down-shift for sleep."},
+      {name:"Supine Figure-4 Stretch", sec:75, tags:["fascia"],
+        cue:"Both sides, ~35s each. Ankle on opposite knee, pull thigh toward chest and hold — let the tissue creep, don't force it."},
+      {name:"Supine Hamstring Stretch (towel/strap)", sec:75, tags:["fascia"],
+        cue:"Both sides, ~35s each. Strap around the foot, knee straight, gentle sustained pull. No bouncing, just holding."},
+      {name:"Gentle Neutral-Spine Brace", sec:30, tags:[],
+        cue:"One knee bent, hands under low back, light brace. Quick reminder, not a workout — spine stays neutral."},
+      {name:"Supine Sciatic Nerve Floss", sec:60, tags:[],
+        cue:"Knee to chest, slowly extend the leg toward the ceiling and back. Slow glide, don't hold a stretch."},
+      {name:"Child's Pose — Low Back Release", sec:60, tags:["fascia"],
+        cue:"Forehead down, hips back toward heels, arms extended. Passive hold, breathe into the low back with every exhale."},
+      {name:"Legs-Up-The-Wall + Box Breathing", sec:90, tags:[],
+        cue:"4-count in, 4 hold, 4 out, 4 hold. Let the whole day drain out through your feet — this is the last thing you do before lights out."},
     ]
   };
 
@@ -347,6 +352,10 @@
   }
 
   function accentVar(){ return getComputedStyle(document.documentElement).getPropertyValue(SESSION_META[session].accent).trim(); }
+  function formatTime(sec){
+    const m = Math.floor(sec/60), s = sec%60;
+    return m+':'+String(s).padStart(2,'0');
+  }
 
   function render(){
     const d = new Date();
@@ -361,10 +370,12 @@
     const dayData = getDay(todayKey());
     const doneList = dayData[session];
 
-    document.getElementById('sessionStatus').textContent = SESSION_META[session].label + ' — 10 min';
+    const totalSec = routine.reduce((a,ex)=>a+ex.sec,0);
+    const totalMin = Math.round(totalSec/60);
+    document.getElementById('sessionStatus').textContent = SESSION_META[session].label + ' — ~' + totalMin + ' min';
     document.getElementById('sessionDesc').textContent = session==='am'
-      ? "Tap an exercise to start its clock. It'll auto-advance when the minute's up."
-      : "Same drill, lower gear. Tap in, let each one run out, wind down.";
+      ? "Roller + fascia work first, then hip flexor and hamstring length while you're already warm."
+      : "Longer holds, slower pace. Fascia release and static stretching to bring the nervous system down before bed.";
 
     const list = document.getElementById('list');
     list.innerHTML = '';
@@ -372,13 +383,14 @@
       const isDone = doneList.includes(i);
       const row = document.createElement('div');
       row.className = 'ex' + (isDone ? ' done':'');
+      const tagHtml = (ex.tags||[]).map(t=>`<span class="tag ${t==='fascia'?'fascia':''}">${t}</span>`).join('');
       row.innerHTML = `
         <div class="num">${isDone ? '✓' : i+1}</div>
         <div class="body">
-          <div class="name">${ex.name} ${ex.roller ? '<span class="roller-tag">roller</span>':''}</div>
+          <div class="name">${ex.name} ${tagHtml}</div>
           <div class="cue">${ex.cue}</div>
         </div>
-        <div class="time">1:00</div>
+        <div class="time">${formatTime(ex.sec)}</div>
       `;
       row.addEventListener('click', ()=> openOverlay(i));
       list.appendChild(row);
@@ -470,7 +482,8 @@
   function updateOverlay(){
     const ex = ROUTINES[session][ovIndex];
     document.getElementById('ovKicker').textContent = `EXERCISE ${ovIndex+1} OF 10 · ${session.toUpperCase()}`;
-    document.getElementById('ovName').textContent = ex.name + (ex.roller ? ' 🎯 roller':'');
+    const tagStr = (ex.tags||[]).length ? ' · ' + ex.tags.join(' + ') : '';
+    document.getElementById('ovName').textContent = ex.name + tagStr;
     document.getElementById('ovCue').textContent = ex.cue;
     const m = Math.floor(ovRemaining/60), s = ovRemaining%60;
     document.getElementById('ovTime').textContent = m+':'+String(s).padStart(2,'0');
