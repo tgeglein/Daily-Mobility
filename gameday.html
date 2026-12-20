@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Game Day Prime</title>
+<meta name="claude:search" content="A phone-first pre-game warm-up app for indoor soccer. It runs a guided timer through raise, fascia, mobility, activation, eye drills, mind priming and game-specific work, with goalkeeper and field-player versions. It also has standalone eye and reaction drills, a kickoff countdown, a game-day timeline, an evidence summary and a session log. Dark scoreboard look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: scoreboard-style phone app. One column, phase colors carry meaning, big timer when running. */
+:root{--bg:#0b1017;--surf:#121a25;--surf2:#19232f;--line:#243244;--text:#e8edf4;--mute:#8b9aae;--cta:#f4f6f9;--cta-t:#0b1017;
+--raise:#ff7a4a;--fascia:#34d1b4;--mob:#5fa8ff;--act:#a78bfa;--eyes:#f6c744;--mind:#ff6e9d;--spec:#97e05a;--bad:#ff5d5d;--ok:#4fd88a;
+--disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+body.noscroll{overflow:hidden}
+h1,h2,h3,h4{font-family:var(--disp);margin:0;font-weight:700;letter-spacing:.02em;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:var(--mob)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom))}
+.hero{padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px;position:relative}
+.hero h1{font-size:40px;line-height:1;text-transform:uppercase}
+.hero p{color:var(--mute);margin-top:6px;font-size:15px}
+.hero svg{position:absolute;right:-6px;top:0;opacity:.14}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.lab{font:600 13px/1 var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{padding:10px 6px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--cta);color:var(--cta-t)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c,var(--mute)) 55%,transparent);color:var(--c,var(--mute));font:600 13px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.flag{padding:9px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-weight:500;font-size:15px}
+.flag[aria-pressed=true]{border-color:var(--eyes);color:var(--eyes);background:color-mix(in srgb,var(--eyes) 12%,transparent)}
+.lens{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lens button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.lens button[aria-pressed=true]{border-color:var(--cta);background:var(--surf2)}
+.lens b{display:block;font:700 30px/1 var(--disp);font-variant-numeric:tabular-nums}
+.lens span{font-size:13px;color:var(--mute)}
+.pbar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;margin:4px 0 10px}
+.pbar i{background:var(--c)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute)}
+.leg b{font-variant-numeric:tabular-nums;color:var(--text);font-weight:500}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+.btn{display:block;width:100%;text-align:center;padding:15px;border-radius:14px;font:700 22px/1 var(--disp);letter-spacing:.08em;text-transform:uppercase;background:var(--cta);color:var(--cta-t)}
+.btn.ghost{background:var(--surf2);color:var(--text);border:1px solid var(--line);font-size:18px;padding:12px}
+.btn.sm{font-size:16px;padding:10px 14px;display:inline-block;width:auto}
+.startbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));padding:10px 16px;z-index:20;background:linear-gradient(transparent,var(--bg) 40%)}
+.startbar .btn{max-width:528px;margin:0 auto;box-shadow:0 6px 24px #0008}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:#0d141cee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{padding:9px 0 8px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--cta)}
+details.ph>summary,details.stp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details>summary::-webkit-details-marker{display:none}
+details.ph{border-top:1px solid var(--line);padding:10px 0}
+details.ph:first-of-type{border-top:0}
+details.stp{margin:8px 0 0 4px;padding-left:10px;border-left:2px solid var(--c)}
+details.stp>summary{font-weight:500;font-size:15px}
+.t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+ul.cues{margin:8px 0;padding-left:18px;color:#c9d3e0;font-size:15px}
+ul.cues li{margin:3px 0}
+.why{color:var(--mute);font-size:14px}
+.note{border-left:3px solid var(--eyes);background:color-mix(in srgb,var(--eyes) 9%,transparent);padding:8px 10px;border-radius:0 8px 8px 0;font-size:14px;margin:6px 0}
+.ko{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ko b{font:700 26px/1 var(--disp);font-variant-numeric:tabular-nums}
+input[type=time],input[type=text]{font:inherit;font-size:16px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.cuegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.rate div{display:flex;gap:5px}
+.rate button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);font-weight:600;color:var(--mute)}
+.rate button[aria-pressed=true]{background:var(--cta);color:var(--cta-t);border-color:var(--cta)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drill{background:var(--surf);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.drill h3{font-size:21px}
+.drill span{font-size:13px;color:var(--mute)}
+.drill em{font-style:normal;font:600 13px/1 var(--disp);letter-spacing:.1em;color:var(--c);text-transform:uppercase;margin-top:4px}
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl li{display:flex;gap:12px;padding:0 0 14px 0;position:relative}
+.tl li::before{content:"";position:absolute;left:11px;top:26px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;font-size:13px;color:var(--cta-t)}
+.tl .ck[aria-pressed=true]{background:var(--c)}
+.tl h4{font-size:19px}
+.tl .when{font:600 13px/1 var(--disp);letter-spacing:.12em;color:var(--c);text-transform:uppercase}
+.tl p{font-size:14px;color:var(--mute);margin-top:3px}
+.grade{--c:var(--mute)}
+.g-strong{--c:var(--ok)}.g-mod{--c:var(--mob)}.g-emerging{--c:var(--eyes)}.g-thin{--c:var(--bad)}
+.sci h3{font-size:22px;margin:6px 0}
+.sci p{font-size:15px;color:#c9d3e0;margin:6px 0}
+.sci .app-line{color:var(--text);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.sci a{font-size:14px;display:inline-block;margin:4px 12px 0 0}
+.logitem{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.logitem:first-child{border-top:0}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--cta);color:var(--cta-t);padding:10px 16px;border-radius:99px;font-weight:600;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+/* runner */
+.runner{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;--pc:var(--raise)}
+.r-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+.ico{width:38px;height:38px;border-radius:50%;background:var(--surf2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.ico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.r-segs{flex:1;display:flex;gap:2px;height:8px}
+.r-segs i{background:var(--surf2);border-radius:4px;position:relative;overflow:hidden;min-width:2px}
+.r-segs b{position:absolute;inset:0;width:0;background:var(--c)}
+.r-rem{font:700 20px/1 var(--disp);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+.r-body{flex:1;overflow-y:auto;padding:6px 16px 16px;max-width:560px;width:100%;margin:0 auto}
+.r-meta{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.r-meta .cnt{color:var(--mute);font-size:14px;flex:1}
+.r-name{font-size:34px;line-height:1.05;margin:4px 0 6px}
+.r-side{min-height:26px;font:700 20px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--pc);margin-bottom:6px}
+.r-stage{position:relative;margin:6px 0 12px}
+.r-stage.ring{display:grid;place-items:center;height:230px}
+.r-stage.game{height:clamp(250px,42vh,400px);border:1px solid var(--line);border-radius:16px;background:#0e151e;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ringsvg{width:210px;height:210px;transform:rotate(-90deg)}
+.ringtxt{position:absolute;text-align:center}
+.ringtxt b{font:700 68px/1 var(--disp);font-variant-numeric:tabular-nums;display:block}
+.ringtxt span{color:var(--mute);font-size:14px}
+.runner.paused .r-stage{opacity:.35}
+.runner.paused .r-time::after{content:" PAUSED"}
+.r-time{font:700 22px/1 var(--disp);font-variant-numeric:tabular-nums}
+.r-ctl{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+.r-ctl button{flex:1;padding:14px 0;border-radius:14px;background:var(--surf2);border:1px solid var(--line);font:700 17px/1 var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.r-ctl button.main{flex:1.6;background:var(--cta);color:var(--cta-t);border-color:var(--cta)}
+.confirm{position:absolute;inset:0;background:#0b1017ee;display:grid;place-items:center;z-index:5;padding:24px}
+.confirm div{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:340px;width:100%;display:grid;gap:10px}
+.res{border-top:1px solid var(--line);padding:10px 0}
+.res b{font-family:var(--disp);font-size:20px}
+.res p{color:var(--mute);font-size:14px}
+.nb{color:var(--ok);font-weight:600}
+/* games */
+.g-hud{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:space-between;font-size:13px;color:var(--mute);pointer-events:none;font-variant-numeric:tabular-nums}
+.g-cv{position:absolute;left:0;top:0;display:block}
+.g-fn{height:100%;display:grid;place-content:center;text-align:center;padding:16px;gap:8px}
+.g-fn-big{font:700 92px/1 var(--disp);transition:transform .4s,color .4s}
+.g-fn[data-m=far] .g-fn-big{transform:scale(.8);color:var(--mob)}
+.g-fn[data-m=near] .g-fn-big{transform:scale(1.12);color:var(--eyes)}
+.g-fn-sub{color:var(--mute)}
+.g-fn-bar{height:4px;background:var(--surf2);border-radius:4px;overflow:hidden;margin-top:10px}
+.g-fn-bar i{display:block;height:100%;background:var(--eyes);width:0}
+.g-sacc{position:absolute;inset:6% 8% 14%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center}
+.g-sd{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--surf)}
+.g-sd.on{background:var(--eyes);border-color:var(--eyes);box-shadow:0 0 22px var(--eyes)}
+.g-sd.hit{background:var(--ok);border-color:var(--ok)}
+.g-per{position:absolute;inset:0}
+.g-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 40px/1 var(--disp);color:var(--mute)}
+.g-flash{position:absolute;width:54px;height:54px;border-radius:50%;background:var(--eyes);transform:translate(-50%,-50%);display:none}
+.g-fb{position:absolute;inset:0;border:3px solid transparent;border-radius:16px;pointer-events:none}
+.g-fb.ok{border-color:var(--ok)}.g-fb.bad{border-color:var(--bad)}
+.g-str{height:100%;display:grid;grid-template-rows:1fr auto;padding:12px 12px 28px;gap:10px}
+.g-str-word{display:grid;place-items:center;font:700 80px/1 var(--disp);letter-spacing:.04em}
+.g-str-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g-str-btns button{background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:14px 0;font:700 20px/1 var(--disp);letter-spacing:.08em}
+.g-circ{position:absolute;left:50%;top:44%;width:140px;height:140px;border-radius:50%;transform:translate(-50%,-50%);border:4px solid var(--line)}
+.g-circ.go{background:var(--ok);border-color:var(--ok)}.g-circ.nogo{background:var(--bad);border-color:var(--bad)}
+.g-cap{position:absolute;left:0;right:0;top:calc(44% + 90px);text-align:center;color:var(--mute);font-size:14px}
+.g-orb{position:absolute;left:50%;top:42%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--mind) 70%,#fff),var(--mind));display:grid;place-items:center;color:#0b1017;font:700 24px/1.1 var(--disp);text-align:center;padding:12px}
+.g-cap2{position:absolute;left:12px;right:12px;bottom:30px;text-align:center;color:var(--mute);font-size:14px}
+.g-img{height:100%;display:grid;place-content:center;gap:14px;text-align:center;padding:20px}
+.g-img p{font:600 28px/1.15 var(--disp);letter-spacing:.02em}
+.g-dots{display:flex;gap:6px;justify-content:center}
+.g-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.g-dots i.on{background:var(--mind)}
+.g-cue{height:100%;display:grid;place-content:center;gap:10px;text-align:center;padding:16px}
+.g-cue b{font:700 44px/1 var(--disp);text-transform:uppercase}
+.g-cue small{color:var(--mind);font:700 22px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
+</style>
+<div id="app" class="app"><a href="./" style="display:inline-block;color:#8b9aae;text-decoration:none;font-weight:600;font-size:14px;padding:4px 0">&larr; Two-A-Day mobility</a><div id="view"></div></div>
+<nav id="nav" aria-label="Sections"></nav>
+<div id="runner" class="runner" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript>Game Day Prime needs JavaScript.</noscript>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var rnd=function(a,b){return a+Math.random()*(b-a)};
+var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
+var mean=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0};
+var mem={};
+var store={
+ get:function(k,d){if(k in mem)return mem[k];try{var v=localStorage.getItem("gdp."+k);if(v!==null){mem[k]=JSON.parse(v);return mem[k]}}catch(e){}return d},
+ set:function(k,v){mem[k]=v;try{localStorage.setItem("gdp."+k,JSON.stringify(v))}catch(e){}}
+};
+var cfg={
+ role:"gk",length:store.get("length","full"),
+ flags:store.get("flags",{back:false,calf:false,knee:false}),
+ dial:store.get("dial","dialed"),kickoff:store.get("kickoff",""),
+ cues:store.get("cues",{c1:"Loud",c2:"Set and split",c3:"Eyes on the hips",trig:"Glove clap"}),
+ sound:store.get("sound",true),voice:store.get("voice",false),
+ pre:{energy:0,focus:0,body:0}
+};
+var tab="prime",drillDur=45;
+var bests=store.get("bests",{});
+var logs=store.get("log",[]);
+var FLAGS={back:"Low back",calf:"Calf",knee:"Right knee / hamstring"};
+var PH={
+ raise:{n:"Raise",c:"var(--raise)"},fascia:{n:"Fascia",c:"var(--fascia)"},mobilise:{n:"Mobilise",c:"var(--mob)"},
+ activate:{n:"Activate",c:"var(--act)"},eyes:{n:"Eyes",c:"var(--eyes)"},mind:{n:"Mind",c:"var(--mind)"},specific:{n:"Game prep",c:"var(--spec)"}
+};
+var ORDER=["raise","fascia","mobilise","activate","eyes","mind","specific"];
+/* d = [full, quick, rewarm] seconds, null = not in that version */
+var STEPS=[
+{id:"r1",ph:"raise",name:"Easy jog and arm swings",d:[90,60],
+ cues:["Nose-breathe at a conversational pace","Land under your hips and keep the feet quiet on the hard floor","Every fourth stride, swing both arms big across and open"],
+ why:"A gradual rise in heart rate and tissue temperature is the base of every warm-up. About 1°C more muscle temperature is linked to roughly 2 to 10% more power.",
+ fn:{knee:"Brace on from here, so strap tension and sleeve are settled before the game.",calf:"First 30 seconds at half pace. No bounding yet."}},
+{id:"r2",ph:"raise",name:"Skip mix",d:[60,40],
+ cues:["A-skip, high knee, butt-kick: 10 m each, then repeat","Ribs stacked over pelvis. Do not lean back on the knee drive","Add speed on each lap"],
+ why:"Dynamic patterns raise temperature and prime the stretch-shortening cycle without the sprint and jump penalty that long static holds carry.",
+ fn:{back:"Stay tall. No leaning back on high knees.",calf:"Soft ground contacts. Drop the butt-kicks if the calf grabs."}},
+{id:"r3",ph:"raise",name:"Shuffle, carioca, backpedal",d:[60,45],
+ cues:["Low hips, wide feet, no crossing on the shuffle","Backpedal with your head up, scanning the court"],
+ gk:["Keepers: add a drop-step and a crossover step each way"],
+ why:"Cuts and dives load the sideways plane: adductors, glute medius, peroneals. Warm them before they have to catch you."},
+{id:"r4",ph:"raise",name:"Shoulder circles and cross-body swings",d:[30,null],
+ cues:["Big arm circles forward and back, 10 each way","Cross-body hug and open, 10 reps","Spread and curl the fingers"],
+ why:"Keepers carry a heavy shoulder load. FIFA's goalkeeper warm-up and its shoulder programme both go general first, then shoulder prep."},
+{id:"f1",ph:"fascia",name:"Foot and calf ball roll",d:[60,null],sides:true,equip:"Lacrosse or golf ball",
+ cues:["Slow roll from arch to heel. Pause on tender spots and breathe","Pressure about 5 out of 10, never sharp","Finish with five steps and notice the floor"],
+ why:"The sole, calf and hamstring are often treated as one fascial line. Rolling raises range of motion about as much as stretching does, with no clear hit to power.",
+ fn:{calf:"Add 15 seconds along the calf belly and the soleus edge with the ball. Skip anything sharp."}},
+{id:"f2",ph:"fascia",name:"Roller sweep",d:[60,null],equip:"Foam roller (optional)",
+ cues:["Calves, quads, then glutes and outer hip: about 15 seconds each","Slow passes. Stop and breathe on tender spots","Keep it to a minute in total"],
+ why:"Across 14 studies, rolling before exercise gave a small range gain (about 4%) and almost no change in jumping or sprinting. Treat it as a primer and cap it.",
+ fn:{back:"Hips, glutes and upper back only. Do not roll the lower back."}},
+{id:"f3",ph:"fascia",name:"Long-chain reach lunge",d:[60,45],sides:true,
+ cues:["Long lunge, rotate toward the front leg, reach the top arm to the ceiling","Feel one line from back foot to opposite hand","Five or six slow reps per side. Exhale on the rotation"],
+ why:"Fascia-oriented training favours long, slow-dynamic chains with a small preparatory counter-movement. Dynamic stretching also beats static holds for the sprinting and jumping that follow.",
+ fn:{back:"Rotate through the upper back. Keep ribs stacked over the pelvis."}},
+{id:"f4",ph:"fascia",name:"Side-line sweep",d:[30,null],sides:true,
+ cues:["Feet together, one arm overhead, lean away with a gentle spring","Breathe into the long side of the ribcage","Keep moving. No holds"],
+ why:"The lateral line from ribs to outer hip to ankle takes the load in dives and cuts."},
+{id:"f5",ph:"fascia",name:"Elastic pogo bounces",d:[30,30],
+ cues:["Stiff ankles, soft knees, quick ground contact","Two sets of about 12 bounces with a breath between","Think spring, not jump. Land quietly"],
+ why:"Tendon and fascia store and return energy through fast stretch-shorten cycles. Short pogo sets wake that spring up.",
+ fn:{calf:"Half height. Stop the set if the calf tightens."}},
+{id:"m1",ph:"mobilise",name:"Leg swings",d:[60,40],sides:true,
+ cues:["Hold a wall: 10 front-to-back swings, then 10 side-to-side","Swing from the hip and keep the torso still","Add range only as far as it feels free"],
+ why:"In a meta-analysis, dynamic stretching totals of about 7 to 10 minutes had the largest effect on explosive output. This routine spreads that across three blocks.",
+ fn:{back:"Keep the pelvis level. Do not let the low back arch to gain swing."}},
+{id:"m2",ph:"mobilise",name:"90/90 hip switches",d:[45,null],
+ cues:["Sit with both knees bent at 90 degrees and rotate the knees side to side","Hands light on the floor, sit tall","Lift the back knee off the floor on every other rep"],
+ why:"Hip rotation drives the split step, side steps and the opening hip of a dive.",
+ fn:{back:"Sit tall. If the low back rounds, sit on a folded towel."}},
+{id:"m3",ph:"mobilise",name:"Thoracic open books",d:[45,30],sides:true,
+ cues:["On your side, knees stacked at 90 degrees. Open the top arm and follow it with your eyes","Pause and breathe out at the end","Six to eight reps per side"],
+ why:"A stiff upper back gets paid for by the low back and shoulders. Free it here.",
+ fn:{back:"Pin the knees together so the rotation comes from the upper back."}},
+{id:"m4",ph:"mobilise",name:"Knee-to-wall ankle rocks",d:[40,null],sides:true,
+ cues:["Toes 10 cm from a wall. Drive the knee over the second toe without lifting the heel","Eight smooth reps with a brief pause at the end","Compare sides"],
+ why:"Ankle range limits landings and deep split steps. In one community futsal study, the ankle was the most injured site, at about 25% of injuries.",
+ fn:{calf:"Gentle range only. Do not push into a pinch in the calf."}},
+{id:"m5",ph:"mobilise",name:"Squat-to-stand reach",d:[40,30],
+ cues:["Squat down with chest up and elbows inside the knees, then stand and reach up","Six slow reps","Heels stay planted"],
+ why:"A quick check on hips, ankles and trunk in one move.",
+ fn:{back:"Skip the toe-touch fold. Squat from standing with a neutral spine."}},
+{id:"a1",ph:"activate",name:"Single-leg glute bridge",d:[60,40],sides:true,
+ cues:["Heel close to the hips. Drive through the heel and squeeze the glute","Ribs down so the work does not move into the low back","Hold the top for two counts. About eight reps per side"],
+ why:"Glutes and hamstrings are the engine and the brakes for sprinting and cutting. Light activation is the point, not fatigue.",
+ fn:{knee:"Start on the right. At the top, drag the heel toward you for a 10 second hold to wake the hamstring.",back:"Stop where hips, shoulders and knees are in one line. No arching above that."}},
+{id:"a2",ph:"activate",name:"Bird-dog with holds",d:[45,30],sides:true,
+ cues:["Opposite arm and leg reach long with a three-second hold","Level hips and neutral spine. Picture a glass of water on your low back","Four to six reps per side"],
+ why:"Anti-rotation trunk control sets the base your dives and kicks are thrown from."},
+{id:"a3",ph:"activate",name:"Side plank",d:[40,30],sides:true,
+ cues:["Elbow under shoulder, hips stacked. Ribs and hips lift as one","Drop the lower knee if you cannot hold neutral","About 20 seconds per side. Option: top leg on a ball or bench (Copenhagen)"],
+ why:"The Copenhagen version raised hip adduction strength in an 11+ trial, and low adductor strength is a risk factor for groin injury."},
+{id:"a4",ph:"activate",name:"Lateral mini-squat walk",d:[30,null],
+ cues:["Quarter-squat with feet shoulder-width, step sideways and keep tension","Use a mini-band above the knees if you have one","10 steps each way"],
+ why:"Glute medius keeps the knee tracking over the foot when you plant and cut.",
+ fn:{knee:"Knee tracks over the second toe. No collapse inward."}},
+{id:"a5",ph:"activate",name:"Single-leg balance and reach",d:[40,null],sides:true,
+ cues:["Soft knee, tripod foot (big toe, little toe, heel)","Reach the free foot forward, to the side, then behind","Second half: close the eyes for 3 seconds at a time"],
+ why:"Balance work is the core of the injury-prevention programmes. The 11+ showed about a third fewer ankle injuries in a 2025 meta-analysis."},
+{id:"a6",ph:"activate",name:"Calf isometric holds",d:[45,30],sides:true,flagOnly:"calf",
+ cues:["Rise to half height and hold 10 seconds. Repeat three times per leg","Then five slow full raises, three seconds down","Stay under 3 out of 10 effort"],
+ why:"Isometric holds load the calf-tendon unit without a big eccentric cost, which makes a gentle primer before bouncing and sprinting."},
+{id:"e1",ph:"eyes",name:"Far and near focus",d:[30,20],game:"farnear",
+ cues:["Far: the farthest point in the building. Near: your thumb at arm's length","Switch when the prompt changes. Blink normally","Keep the head still so only the eyes move"],
+ why:"Soccer needs quick switching between distant players and a nearby ball. It is cheap and quick. Evidence for an acute effect is thin, so treat it as a reset."},
+{id:"e2",ph:"eyes",name:"Smooth pursuit tracer",d:[40,null],game:"pursuit",
+ cues:["Phone at arm's length. Follow the dot with your eyes only","Keep the head still","The path speeds up each lap and turns sideways"],
+ why:"Pursuit underpins tracking a moving ball. In ballplayers, cleaner pursuit control went with better dynamic visual acuity."},
+{id:"e3",ph:"eyes",name:"Saccade snap",d:[40,30],game:"saccade",
+ cues:["Eyes jump to each lit target the moment it appears, then tap it","Head still. Accuracy first, then speed","Targets come faster as the clock runs"],
+ why:"Saccade training improved eye-movement precision and symmetry in two multi-week athlete studies. Used here as a primer."},
+{id:"e4",ph:"eyes",name:"Peripheral flash",d:[45,40],game:"periph",
+ cues:["Hold the phone close. Stare at the cross, never at the flash","Tap the side where the flash appeared","Fast and right beats fast and wrong"],
+ why:"Keepers read bodies and the ball in the periphery. Athletes show better peripheral awareness than non-athletes, and this also trains choice reaction."},
+{id:"e5",ph:"eyes",name:"Flicker tracker",d:[30,null],game:"strobe",
+ cues:["The ball is visible only part of the time. Predict where it goes","Tap anywhere when it flashes yellow","Soft focus on the whole screen"],
+ why:"Stroboscopic training (intermittent vision, usually with special eyewear) improved reaction time and agility in a 2025 review of 14 studies. This on-screen version is a crude stand-in, so treat it as a primer."},
+{id:"n1",ph:"mind",name:"Breath: set the dial",d:[70,50],game:"breath",
+ cues:["Wired: long slow exhale. Dialed: smooth and even. Flat: sharp power breaths","Shoulders soft, jaw loose","Say your first cue word on the last exhale"],
+ why:"A longer exhale than inhale raised vagal activity in athletes, though felt calm varies from person to person. Rehearse it before game day."},
+{id:"n2",ph:"mind",name:"Stroop sprint",d:[45,null],game:"stroop",
+ cues:["Tap the colour of the ink, not the word","Quick but clean. Errors cost more than speed","This is the skill of ignoring the dummy and reading the shot"],
+ why:"In a 2025 football study, a short cognitive task inside the warm-up improved Stroop, passing and agility scores straight afterwards. A review found short to medium doses work and long ones tire you."},
+{id:"n3",ph:"mind",name:"Go / No-Go",d:[30,30],game:"gonogo",
+ cues:["Tap green. Never tap red","Do not guess early. Wait for the signal","This is the patience of a good set position"],
+ why:"Trains response inhibition: committing only when the cue is real."},
+{id:"n4",ph:"mind",name:"First five minutes imagery",d:[60,40],game:"imagery",
+ cues:["See it, hear it, feel the floor under you","Use the real court you are about to play on","Rehearse the first touch going well"],
+ why:"A 2021 meta-analysis of 112 studies supports pre-performance routines. Imagery with specific cues beats vague positivity."},
+{id:"n5",ph:"mind",name:"Lock your cue words",d:[20,20],game:"cues",
+ cues:["Say each cue out loud once","Do your trigger on the last one","Edit the words on the Prime tab"],
+ why:"A short personal routine anchors attention and arousal under pressure."},
+{id:"s1",ph:"specific",name:"Progressive runs",d:[60,45],
+ cues:["Three runs of 10 to 15 m at about 60, 80 and 95%","Walk back easy for full recovery","Tall posture, quick first step"],
+ why:"Short, fast efforts after the general warm-up are the cleanest way to be ready for the first sprint.",
+ fn:{calf:"Cap the last run at 90%. Skip it if the calf feels tight."}},
+{id:"s2",ph:"specific",name:"Jump primer",d:[45,30],
+ cues:["Three countermovement jumps, two short broad jumps, one max vertical","Stick every landing, hips back, knees tracking","Rest 20 to 30 seconds between efforts. No fatigue"],
+ why:"Short plyometric sets can lift jump and sprint output for several minutes. Squats near 80% of max worked best in one soccer study, but that needs a rack and the mechanism is debated."},
+{id:"s3",ph:"specific",name:"Reactive change of direction",d:[45,30],
+ cues:["Partner points or you pick a random cone: sprint 3 m, plant, redirect","Penultimate step low, outside foot planted under the hip","Mix in a drop-step each way"],
+ why:"Repeated direction changes and plyometrics held jump and sprint output best when players had to wait before the match.",
+ fn:{knee:"Plant and cut at about 80%. Save the full-speed cuts for the game."}},
+{id:"s4",ph:"specific",name:"Reaction catches",d:[60,45],role:"gk",
+ cues:["Tennis ball off a wall: catch the rebound one hand, then the other","Partner feeds low, mid, high from 4 m. Hands first, then feet set","Call KEEPER loud on every touch"],
+ why:"Keepers react faster than non-soccer players in choice tasks. This primes the same loop with a real ball."},
+{id:"s5",ph:"specific",name:"Dive progression",d:[60,45],role:"gk",
+ cues:["Knee-down save, then hip-first low dive, then full extension. Both sides","Land on the meaty side of shoulder and hip, never hand or elbow","Gloves on and brace set, as in the game"],
+ why:"Dives load ankle, knee and hip at high power. Ramping range and speed lets the joints meet it before the game does.",
+ fn:{back:"Keep landings long and rolled. No stiff arch.",knee:"Take the plant leg to about 70% on the first reps."}},
+{id:"s8",ph:"specific",name:"Gear and go",d:[30,30],
+ cues:["Brace and shin guards checked","Gloves on if you are in goal","Two sips of water. Shake the legs out and walk to your spot"],
+ why:"Idle time costs readiness. In one study, a 15-minute rest after warm-up cut sprint, jump and attention scores in youth players. Keep the gap short."}
+];
+var REWARM=[
+{id:"w1",ph:"fascia",name:"Pogo and quick feet",d:[null,null,30],cues:["Stiff ankles, 15 quick bounces","Then fast feet on the spot for 10 seconds"],why:"Plyometric and repeated direction-change re-warms held jump and sprint output best after a wait."},
+{id:"w2",ph:"specific",name:"Shuffle to sprint x3",d:[null,null,40],cues:["Three bursts: 3 shuffle steps, plant, 5 m sprint","Build to about 90%","Walk back and breathe"],why:"Repeated changes of direction kept sprint speed up 12 minutes after a warm-up in a crossover study."},
+{id:"w3",ph:"mobilise",name:"Leg and arm swings",d:[null,null,30],cues:["10 front-back, 10 side-side each leg","Arm circles both ways"],why:"Keeps the hips and shoulders moving freely."},
+{id:"w4",ph:"eyes",name:"Peripheral flash",d:[null,null,40],game:"periph",cues:["Stare at the cross","Tap where the flash appeared"],why:"Quick re-sharpen of reaction and peripheral attention."},
+{id:"w5",ph:"mind",name:"Breath and cue word",d:[null,null,30],game:"breath",cues:["Slow out-breath or power breaths, whichever your dial needs","Say your trigger on the last exhale"],why:"Resets arousal in half a minute."},
+{id:"w6",ph:"specific",name:"Quick hands",d:[null,null,30],role:"gk",cues:["Wall ball catches or partner feeds, hands first","Call KEEPER on every touch"],why:"Gets the hands and voice online."}
+];
+
+/* ---------- games: each returns {update(dt), result(), destroy()} ---------- */
+var GAMES={};
+function cssVar(n,f){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f}catch(e){return f}}
+function canvasIn(el){
+ var cv=document.createElement("canvas");cv.className="g-cv";el.innerHTML="";el.appendChild(cv);
+ var o={cv:cv,c:cv.getContext("2d"),w:0,h:0,dpr:1};
+ o.size=function(){var r=el.getBoundingClientRect();o.dpr=Math.min(2,window.devicePixelRatio||1);
+  if(r.width!==o.w||r.height!==o.h){o.w=r.width;o.h=r.height;cv.width=o.w*o.dpr;cv.height=o.h*o.dpr;cv.style.width=o.w+"px";cv.style.height=o.h+"px"}
+  o.c.setTransform(o.dpr,0,0,o.dpr,0,0);o.c.clearRect(0,0,o.w,o.h)};
+ o.size();return o}
+function addHud(el){var d=document.createElement("div");d.className="g-hud";el.appendChild(d);return d}
+
+GAMES.farnear=function(el){
+ el.innerHTML='<div class="g-fn" data-m="far"><div class="g-fn-big">FAR</div><div class="g-fn-sub"></div><div class="g-fn-bar"><i></i></div></div>';
+ var root=el.firstChild,big=$(".g-fn-big",el),sub=$(".g-fn-sub",el),bar=$(".g-fn-bar i",el),t=0,last=-1,seg=4;
+ return {update:function(dt){t+=dt;var k=Math.floor(t/seg);
+  if(k!==last){last=k;var far=k%2===0;root.dataset.m=far?"far":"near";big.textContent=far?"FAR":"NEAR";
+   sub.textContent=far?"Farthest point in the building. Let your eyes go soft.":"Thumb at arm's length. Make it crisp."}
+  bar.style.width=((t%seg)/seg*100)+"%"},result:function(){return null},destroy:function(){}}};
+
+GAMES.pursuit=function(el){
+ var o=canvasIn(el),th=0,trail=[],col=cssVar("--eyes","#f6c744");
+ function pos(vert){var a=vert?Math.min(o.h*0.4,o.w*0.4):o.w*0.4,x=a*Math.cos(th)/(1+Math.sin(th)*Math.sin(th)),y=a*Math.sin(th)*Math.cos(th)/(1+Math.sin(th)*Math.sin(th));
+  return vert?[o.w/2+y*1.0,o.h/2+x]:[o.w/2+x,o.h/2+y*1.6]}
+ return {update:function(dt){o.size();var lap=Math.floor(th/(2*Math.PI));th+=dt*Math.min(2.6,1.1+lap*0.35);
+  var vert=Math.floor(lap/2)%2===1,p=pos(vert);trail.push(p);if(trail.length>14)trail.shift();
+  var c=o.c;c.lineWidth=2;c.strokeStyle="#243244";c.beginPath();
+  for(var i=0;i<=120;i++){var s=th;th=i/120*2*Math.PI;var q=pos(vert);th=s;if(i)c.lineTo(q[0],q[1]);else c.moveTo(q[0],q[1])}c.stroke();
+  trail.forEach(function(q,i){c.globalAlpha=i/trail.length*0.5;c.fillStyle=col;c.beginPath();c.arc(q[0],q[1],4+i*0.5,0,7);c.fill()});
+  c.globalAlpha=1;c.fillStyle=col;c.shadowColor=col;c.shadowBlur=18;c.beginPath();c.arc(p[0],p[1],11,0,7);c.fill();c.shadowBlur=0},
+  result:function(){return null},destroy:function(){}}};
+
+GAMES.saccade=function(el,ctx){
+ var h='<div class="g-sacc">';for(var i=0;i<9;i++)h+='<div class="g-sd" data-i="'+i+'"></div>';h+="</div>";
+ el.innerHTML=h;var hud=addHud(el),dots=$$(".g-sd",el),t=0,next=0.5,act=-1,prev=-1,litAt=0,hits=0,miss=0,rts=[];
+ function show(){hud.innerHTML="<span>Hits "+hits+"</span><span>Missed "+miss+"</span>"}
+ function tap(e){var i=+e.currentTarget.dataset.i;if(i===act){var r=(t-litAt)*1000;rts.push(r);hits++;dots[i].classList.remove("on");dots[i].classList.add("hit");act=-1;show()}}
+ dots.forEach(function(d){d.addEventListener("pointerdown",tap)});show();
+ return {update:function(dt){t+=dt;if(t>=next){if(act>=0){miss++;dots[act].classList.remove("on")}
+   dots.forEach(function(d){d.classList.remove("hit")});var n;do{n=Math.floor(Math.random()*9)}while(n===prev);prev=n;act=n;litAt=t;
+   next=t+(1.05-0.5*Math.min(1,t/ctx.dur));dots[n].classList.add("on");show()}},
+  result:function(){var m=Math.round(mean(rts));return {title:"Saccade snap",lines:[hits+" hit, "+miss+" missed",hits?"Mean tap "+m+" ms":""],
+   best:hits>=5?{key:"saccade",val:m,low:true,unit:"ms"}:null}},destroy:function(){}}};
+
+GAMES.periph=function(el,ctx){
+ el.innerHTML='<div class="g-per"><span class="g-cross">+</span><div class="g-flash"></div><div class="g-fb"></div></div>';
+ var fl=$(".g-flash",el),fb=$(".g-fb",el),hud=addHud(el),t=0,ph="wait",wait=rnd(0.8,1.4),dir="",at=0,trials=0,ok=0,early=0,rts=[],fbOff=0;
+ var P={u:[50,13],d:[50,87],l:[11,50],r:[89,50]};
+ function show(){hud.innerHTML="<span>Correct "+ok+" / "+trials+"</span><span>Early taps "+early+"</span>"}
+ function mark(c){fb.className="g-fb "+c;fbOff=t+0.25}
+ el.addEventListener("pointerdown",function(e){
+  if(ph==="wait"){early++;show();return}
+  var r=el.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-0.5,dy=(e.clientY-r.top)/r.height-0.5;
+  var d=Math.abs(dx)*r.width/r.height>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u");
+  trials++;if(d===dir){ok++;rts.push((t-at)*1000);mark("ok")}else mark("bad");
+  fl.style.display="none";ph="wait";wait=t+rnd(0.7,1.4);show()});show();
+ return {update:function(dt){t+=dt;if(fbOff&&t>fbOff){fb.className="g-fb";fbOff=0}
+  if(ph==="wait"&&t>=wait){dir=pick(["u","d","l","r"]);fl.style.left=P[dir][0]+"%";fl.style.top=P[dir][1]+"%";fl.style.display="block";ph="flash";at=t}
+  else if(ph==="flash"&&t>=at+0.12){fl.style.display="none";ph="resp"}
+  else if(ph==="resp"&&t>=at+1.6){trials++;mark("bad");ph="wait";wait=t+rnd(0.7,1.4);show()}},
+  result:function(){var m=Math.round(mean(rts)),acc=trials?Math.round(ok/trials*100):0;
+   return {title:"Peripheral flash",lines:[ok+" of "+trials+" correct ("+acc+"%)",ok?"Mean "+m+" ms":""],best:ok>=5&&acc>=80?{key:"periph",val:m,low:true,unit:"ms"}:null}},destroy:function(){}}};
+
+GAMES.strobe=function(el){
+ var o=canvasIn(el),hud=addHud(el),t=0,cyc=0.25,vis=0.1,idx=-1,yellow=false,yAt=-9,yDone=true,ys=0,hits=0,fa=0,x=0.3,y=0.4,vx=0.5,vy=0.37,spd=1;
+ function show(){hud.innerHTML="<span>Yellow caught "+hits+" / "+ys+"</span><span>False taps "+fa+"</span>"}
+ el.addEventListener("pointerdown",function(){if(!yDone&&t-yAt<1){yDone=true;hits++}else fa++;show()});show();
+ return {update:function(dt){t+=dt;o.size();var s=Math.min(o.w,o.h)*0.55*spd*dt/Math.max(o.w,o.h);
+  x+=vx*dt*0.9;y+=vy*dt*0.9*(o.w/o.h);if(x<0.06||x>0.94)vx=-vx;if(y<0.1||y>0.85)vy=-vy;x=Math.max(0.05,Math.min(0.95,x));y=Math.max(0.08,Math.min(0.88,y));
+  var k=Math.floor(t/cyc);if(k!==idx){idx=k;yellow=Math.random()<0.25;if(yellow){yAt=t;yDone=false;ys++;show()}}
+  var c=o.c;c.strokeStyle="#243244";c.lineWidth=2;c.strokeRect(6,6,o.w-12,o.h-34);
+  if(t%cyc<vis){c.fillStyle=yellow?cssVar("--eyes","#f6c744"):"#e8edf4";c.beginPath();c.arc(x*o.w,y*o.h,13,0,7);c.fill()}},
+  result:function(){return {title:"Flicker tracker",lines:[hits+" of "+ys+" yellow caught",fa+" false taps"],best:ys>=4?{key:"strobe",val:hits-fa,low:false,unit:"net"}:null}},destroy:function(){}}};
+
+GAMES.breath=function(el,ctx){
+ var PAT={wired:[["Breathe in",4],["Breathe out slowly",6]],dialed:[["Breathe in",4],["Breathe out",5]],flat:[["Sniff in",1.2],["HA!",0.8]]};
+ var HINT={wired:"Long, slow exhale. Let the shoulders drop.",dialed:"Smooth and even. Keep the jaw loose.",flat:"Sharp sniff in, forceful HA out. Shake the hands out."};
+ var pat=PAT[ctx.dial]||PAT.dialed,tot=pat[0][1]+pat[1][1],t=0;
+ el.innerHTML='<div class="g-orb"></div><div class="g-cap2">'+esc(HINT[ctx.dial]||HINT.dialed)+"</div>";
+ var orb=$(".g-orb",el),hud=addHud(el),lo=ctx.dial==="flat"?0.72:0.55;
+ return {update:function(dt){t+=dt;var s=t%tot,inh=s<pat[0][1],p=inh?s/pat[0][1]:(s-pat[0][1])/pat[1][1];
+  orb.style.transform="scale("+(inh?lo+(1-lo)*p:1-(1-lo)*p).toFixed(3)+")";orb.textContent=inh?pat[0][0]:pat[1][0];
+  hud.innerHTML="<span>Cycles "+Math.floor(t/tot)+"</span><span>"+(ctx.dial||"dialed")+"</span>"},
+  result:function(){return {title:"Breath",lines:[Math.floor(t/tot)+" cycles, "+(ctx.dial||"dialed")+" pattern"]}},destroy:function(){}}};
+
+GAMES.stroop=function(el){
+ var C=[["RED","#ff5c5c"],["GREEN","#43d17a"],["BLUE","#5fa8ff"],["YELLOW","#ffd23f"]];
+ el.innerHTML='<div class="g-str"><div class="g-str-word"></div><div class="g-str-btns">'+C.map(function(c,i){return '<button data-i="'+i+'">'+c[0]+"</button>"}).join("")+"</div></div>";
+ var w=$(".g-str-word",el),hud=addHud(el),ink=0,ok=0,bad=0,rts=[],t=0,shown=0;
+ function nw(){ink=Math.floor(Math.random()*4);var wd=Math.random()<0.7?(ink+1+Math.floor(Math.random()*3))%4:ink;w.textContent=C[wd][0];w.style.color=C[ink][1];shown=t;
+  hud.innerHTML="<span>Correct "+ok+"</span><span>Errors "+bad+"</span>"}
+ $$("button",el).forEach(function(b){b.addEventListener("pointerdown",function(){if(+b.dataset.i===ink){ok++;rts.push((t-shown)*1000)}else bad++;nw()})});nw();
+ return {update:function(dt){t+=dt},result:function(){return {title:"Stroop sprint",lines:[ok+" correct, "+bad+" errors",ok?"Mean "+Math.round(mean(rts))+" ms":""],best:ok+bad>=8?{key:"stroop",val:ok-bad,low:false,unit:"net"}:null}},destroy:function(){}}};
+
+GAMES.gonogo=function(el){
+ el.innerHTML='<div class="g-circ"></div><div class="g-cap">Tap green. Never tap red.</div>';
+ var c=$(".g-circ",el),hud=addHud(el),t=0,st="wait",until=rnd(0.6,1.2),shownAt=0,hits=0,goN=0,comm=0,early=0,miss=0,rts=[],tapped=false;
+ function show(){hud.innerHTML="<span>Hits "+hits+" / "+goN+"</span><span>Wrong taps "+comm+"</span>"}
+ el.addEventListener("pointerdown",function(){if(st==="go"&&!tapped){tapped=true;hits++;rts.push((t-shownAt)*1000);c.className="g-circ";st="wait";until=t+rnd(0.6,1.3)}
+  else if(st==="nogo"){comm++;c.className="g-circ";st="wait";until=t+rnd(0.6,1.3)}else if(st==="wait")early++;show()});show();
+ return {update:function(dt){t+=dt;if(st==="wait"&&t>=until){var g=Math.random()<0.7;st=g?"go":"nogo";tapped=false;shownAt=t;if(g)goN++;c.className="g-circ "+st;until=t+0.8;show()}
+  else if((st==="go"||st==="nogo")&&t>=until){if(st==="go"&&!tapped)miss++;c.className="g-circ";st="wait";until=t+rnd(0.6,1.3);show()}},
+  result:function(){return {title:"Go / No-Go",lines:[hits+" of "+goN+" green caught, "+comm+" wrong taps",hits?"Mean "+Math.round(mean(rts))+" ms":""],best:hits>=5&&comm<=1?{key:"gonogo",val:Math.round(mean(rts)),low:true,unit:"ms"}:null}},destroy:function(){}}};
+
+GAMES.imagery=function(el,ctx){
+ var gk=["See the court from your goal: lights, boards, the sound of the ball.","Read the shooter. Hips, plant foot, eyes. Name what you see.","Set and split-step as the ball is struck. Big, hands ready.","Make the first save. Loud call. Find the rebound.","Spring to your feet and organise. Calm voice. Next ball."];
+
+ var S=gk,t=0,last=-1;
+ el.innerHTML='<div class="g-img"><p></p><div class="g-dots">'+S.map(function(){return "<i></i>"}).join("")+"</div></div>";
+ var p=$("p",el),ds=$$(".g-dots i",el);
+ return {update:function(dt){t+=dt;var k=Math.min(S.length-1,Math.floor(t/(ctx.dur/S.length)));if(k!==last){last=k;p.textContent=S[k];ds.forEach(function(d,i){d.classList.toggle("on",i<=k)})}},result:function(){return null},destroy:function(){}}};
+
+GAMES.cues=function(el,ctx){
+ var c=ctx.cues;el.innerHTML='<div class="g-cue"><b>'+esc(c.c1)+"</b><b>"+esc(c.c2)+"</b><b>"+esc(c.c3)+"</b><small>Trigger: "+esc(c.trig)+"</small></div>";
+ return {update:function(){},result:function(){return null},destroy:function(){}}};
+
+/* ---------- routine + runner ---------- */
+function build(len,role,flags){
+ var i=len==="full"?0:len==="quick"?1:2,src=len==="rewarm"?REWARM:STEPS;
+ var list=src.filter(function(s){return (!s.role||s.role===role)&&(!s.flagOnly||flags[s.flagOnly])&&s.d[i]!=null});
+ if(len!=="rewarm")list=list.map(function(s,n){return {s:s,n:n}}).sort(function(a,b){return ORDER.indexOf(a.s.ph)-ORDER.indexOf(b.s.ph)||a.n-b.n}).map(function(x){return x.s});
+ return list.map(function(s){var o={};for(var k in s)o[k]=s[k];o.dur=s.d[i];return o});
+}
+function total(list){return list.reduce(function(a,s){return a+s.dur},0)}
+function ms(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+("0"+sec%60).slice(-2)}
+function mins(sec){return Math.round(sec/60)+" min"}
+function stepCues(s){return s.cues.concat(cfg.role==="gk"?(s.gk||[]):(s.fp||[]))}
+function stepNotes(s){var o=[];if(s.fn)for(var k in s.fn)if(cfg.flags[k])o.push(s.fn[k]);return o}
+
+var R=null,raf=0,lastTs=0,AC=null,wake=null;
+function beep(f,d,v){if(!cfg.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+ var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(v||0.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);
+ o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+0.03)}catch(e){}}
+function say(t){if(!cfg.voice)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},2200)}
+
+function startRun(mode,steps,meta){
+ if(!steps.length)return;
+ R={mode:mode,steps:steps,i:0,el:0,paused:false,game:null,done:false,results:[],t0:Date.now(),meta:meta||{},flipped:false,tick:-1,spent:0};
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w}).catch(function(){})}catch(e){}
+ var rn=$("#runner");rn.hidden=false;document.body.classList.add("noscroll");
+ rn.innerHTML='<div class="r-top"><button class="ico" data-act="r-end" aria-label="End session"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+  '<div class="r-segs">'+steps.map(function(s){return '<i style="flex:'+s.dur+';--c:'+PH[s.ph].c+'"><b></b></i>'}).join("")+'</div><div class="r-rem" id="rRem"></div></div>'+
+  '<div class="r-body" id="rBody"></div><div class="r-ctl" id="rCtl"></div><div class="confirm" id="rConf" hidden><div><h3>End this session?</h3><p class="why">Nothing is logged unless you finish.</p><button class="btn" data-act="r-keep">Keep going</button><button class="btn ghost" data-act="r-quit">End now</button></div></div>';
+ enter(0);beep(660,0.15);
+ if(!raf){lastTs=performance.now();raf=requestAnimationFrame(loop)}
+}
+function leave(){if(R.game){var r=R.game.result();if(r){R.results.push(r)}R.game.destroy();R.game=null}}
+function enter(i){
+ if(R.game)leave();
+ if(i>=R.steps.length){return finish()}
+ if(i<0)i=0;
+ R.i=i;R.el=0;R.flipped=false;R.tick=-1;var s=R.steps[i],ph=PH[s.ph];
+ var rn=$("#runner");rn.style.setProperty("--pc",ph.c);rn.classList.remove("paused");R.paused=false;
+ var cues=stepCues(s),notes=stepNotes(s);
+ $("#rBody").innerHTML='<div class="r-meta"><span class="chip" style="--c:'+ph.c+'">'+ph.n+'</span><span class="cnt">'+(i+1)+" of "+R.steps.length+(s.equip?" · "+esc(s.equip):"")+'</span><span class="r-time" id="rTime">'+ms(s.dur)+'</span></div>'+
+  '<h2 class="r-name">'+esc(s.name)+'</h2><div class="r-side" id="rSide">'+(s.sides?"Right side first":"")+"</div>"+
+  (s.game?'<div class="r-stage game" id="rStage"></div>':'<div class="r-stage ring" id="rStage"><svg class="ringsvg" viewBox="0 0 210 210"><circle cx="105" cy="105" r="94" fill="none" stroke="var(--surf2)" stroke-width="11"/><circle id="rArc" cx="105" cy="105" r="94" fill="none" stroke="var(--pc)" stroke-width="11" stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="0"/></svg><div class="ringtxt"><b id="rBig">'+ms(s.dur)+'</b><span>of '+ms(s.dur)+"</span></div></div>")+
+  '<ul class="cues">'+cues.map(function(c){return "<li>"+esc(c)+"</li>"}).join("")+"</ul>"+notes.map(function(n){return '<div class="note"><b>Your flag:</b> '+esc(n)+"</div>"}).join("")+
+  '<details><summary class="why">Why this step</summary><p class="why" style="margin-top:6px">'+esc(s.why)+"</p></details>";
+ $("#rCtl").innerHTML='<button data-act="r-prev">Back</button><button class="main" data-act="r-pause" id="rPause">Pause</button><button data-act="r-next">Skip</button>';
+ if(s.game){R.game=GAMES[s.game]($("#rStage"),{dur:s.dur,dial:cfg.dial,role:cfg.role,cues:cfg.cues,flags:cfg.flags})}
+ var segs=$$(".r-segs i");segs.forEach(function(g,k){$("b",g).style.width=k<i?"100%":"0"});
+ if(i>0)beep(660,0.14);say(s.name+(s.sides?". Right side first.":""));
+}
+function remaining(){var r=0;for(var k=R.i+1;k<R.steps.length;k++)r+=R.steps[k].dur;return r+R.steps[R.i].dur-R.el}
+function loop(ts){raf=requestAnimationFrame(loop);var dt=Math.min(0.1,(ts-lastTs)/1000);lastTs=ts;
+ if(!R||R.paused||R.done)return;
+ var s=R.steps[R.i];R.el+=dt;R.spent+=dt;if(R.game)R.game.update(dt,R.el);
+ var left=s.dur-R.el;
+ $("#rTime").textContent=ms(Math.ceil(left));$("#rRem").textContent=ms(remaining());
+ var big=$("#rBig");if(big){big.textContent=ms(Math.ceil(left));$("#rArc").setAttribute("stroke-dashoffset",(590.6*Math.min(1,R.el/s.dur)).toFixed(1))}
+ $$(".r-segs i b")[R.i].style.width=Math.min(100,R.el/s.dur*100)+"%";
+ if(s.sides&&!R.flipped&&R.el>=s.dur/2){R.flipped=true;$("#rSide").textContent="Switch: left side";beep(880,0.2);say("Switch sides")}
+ var c=Math.ceil(left);if(c<=3&&c>0&&c!==R.tick){R.tick=c;beep(520,0.06,0.08)}
+ if(left<=0)enter(R.i+1);
+}
+function finish(){
+ R.done=true;if(raf){cancelAnimationFrame(raf);raf=0}
+ beep(880,0.3);beep(1175,0.4);say("Done. You are ready.");
+ var rs=R.results,nb=[];
+ rs.forEach(function(r){if(r.best){var b=bests[r.best.key];if(!b||(r.best.low?r.best.val<b.val:r.best.val>b.val)){bests[r.best.key]={val:r.best.val,low:r.best.low,unit:r.best.unit};r.newBest=true}}});
+ store.set("bests",bests);
+ var mins_=Math.max(1,Math.round(R.spent/60));
+ var body='<div class="r-meta"><span class="chip" style="--c:var(--ok)">Done</span></div><h2 class="r-name">'+(R.mode==="routine"?"You are primed.":R.mode==="drill"?"Drill complete.":"Re-warm done.")+'</h2><p class="why">'+mins_+" min on the clock.</p>"+
+  rs.map(function(r){return '<div class="res"><b>'+esc(r.title)+(r.newBest?' <span class="nb">New best</span>':"")+"</b><p>"+r.lines.filter(Boolean).map(esc).join(" · ")+"</p></div>"}).join("");
+ if(R.mode==="routine"){body+='<div class="card" style="margin-top:12px"><span class="lab">How do you feel now? (1 low, 5 high)</span>'+rate("post","energy","Energy")+rate("post","focus","Focus")+rate("post","body","Body")+"</div>"}
+ $("#rBody").innerHTML=body;
+ $("#rCtl").innerHTML=R.mode==="drill"?'<button data-act="r-again">Again</button><button class="main" data-act="r-close">Done</button>':'<button class="main" data-act="r-save">'+(R.mode==="routine"?"Save and finish":"Finish")+"</button>";
+ R.post={energy:0,focus:0,body:0};
+ if(wake){try{wake.release()}catch(e){}wake=null}
+ if(R.mode!=="drill")store.set("lastFinish",Date.now());
+}
+function rate(which,key,label){var v=which==="pre"?cfg.pre[key]:(R&&R.post?R.post[key]:0);
+ return '<div class="rate"><span>'+label+"</span><div>"+[1,2,3,4,5].map(function(n){return '<button data-act="rate" data-w="'+which+'" data-k="'+key+'" data-v="'+n+'" aria-pressed="'+(v===n)+'">'+n+"</button>"}).join("")+"</div></div>"}
+function closeRun(){leave&&R&&R.game&&leave();R=null;if(raf){cancelAnimationFrame(raf);raf=0}
+ var rn=$("#runner");rn.hidden=true;rn.innerHTML="";document.body.classList.remove("noscroll");
+ try{speechSynthesis.cancel()}catch(e){}if(wake){try{wake.release()}catch(e){}wake=null}render()}
+document.addEventListener("visibilitychange",function(){if(document.hidden&&R&&!R.done&&!R.paused)setPause(true)});
+function setPause(p){if(!R||R.done)return;R.paused=p;$("#runner").classList.toggle("paused",p);var b=$("#rPause");if(b)b.textContent=p?"Resume":"Pause"}
+
+/* ---------- views ---------- */
+var ICON={prime:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',drills:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ plan:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',science:'<path d="M9 3h6M10 3v6L4 20h16L14 9V3"/>',log:'<path d="M4 6h16M4 12h16M4 18h10"/>'};
+var TABS=[["prime","Prime"],["drills","Drills"],["plan","Plan"],["science","Science"],["log","Log"]];
+function clockOf(min){var k=koDate();if(!k)return "T"+(min<0?"-":"+")+Math.abs(min)+" min";return new Date(k.getTime()+min*60000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function koDate(){if(!cfg.kickoff)return null;var p=cfg.kickoff.split(":"),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<Date.now()-3600000)d.setDate(d.getDate()+1);return d}
+function cur(){return build(cfg.length,cfg.role,cfg.flags)}
+function koCard(){var k=koDate(),L=cur(),tot=total(L)/60;
+ if(!k)return '<div class="ko"><div><span class="lab" style="margin:0">Kickoff</span><p class="why">Set it and get a start-by time.</p></div><div style="width:140px"><input type="time" id="kickoff" data-bind="kickoff" aria-label="Kickoff time"></div></div>';
+ var startAt=new Date(k.getTime()-(tot+10)*60000),diff=Math.round((startAt-Date.now())/60000);
+ return '<div class="ko"><div><span class="lab" style="margin:0 0 6px">Start by</span><b>'+startAt.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+'</b><p class="why">'+(diff>=0?"in "+diff+" min":Math.abs(diff)+" min ago. Use Quick if you are late.")+'</p></div><div style="width:140px"><input type="time" id="kickoff" data-bind="kickoff" value="'+esc(cfg.kickoff)+'" aria-label="Kickoff time"><p class="why" style="margin-top:4px;text-align:right">Kickoff</p></div></div>'}
+function stayCard(){var lf=store.get("lastFinish",0);if(!lf)return "";var m=Math.floor((Date.now()-lf)/60000);if(m>60)return "";
+ return '<div class="card" style="border-color:'+(m>=8?"var(--eyes)":"var(--line)")+'"><div class="ko"><div><span class="lab" style="margin:0 0 6px">Since warm-up</span><b style="font:700 26px var(--disp)">'+m+' min</b><p class="why">'+(m>=8?"Past 8 minutes. Re-warm before you play.":"Stay moving. Re-warm if the gap passes 8 minutes.")+'</p></div><button class="btn sm ghost" data-act="rewarm">Re-warm</button></div></div>'}
+function primeView(){
+ var all={full:build("full",cfg.role,cfg.flags),quick:build("quick",cfg.role,cfg.flags),rewarm:build("rewarm",cfg.role,cfg.flags)},L=all[cfg.length],tt=total(L);
+ var byPh={};L.forEach(function(s){byPh[s.ph]=(byPh[s.ph]||0)+s.dur});
+ var phs=ORDER.filter(function(p){return byPh[p]}),pre=cfg.pre;
+ return '<div class="hero"><svg width="110" height="110" viewBox="0 0 110 110" fill="none" stroke="#fff" stroke-width="2"><circle cx="55" cy="55" r="34"/><path d="M0 55h110M55 0v110"/></svg><h1>Game Day Prime</h1><p>Muscle, fascia, eyes and mind, in game order.</p></div>'+
+ stayCard()+'<div class="card" id="koCard">'+koCard()+"</div>"+
+ '<div class="card"><span class="lab">Length</span><div class="lens">'+[["full","Full"],["quick","Quick"],["rewarm","Re-warm"]].map(function(x){return '<button data-act="set" data-k="length" data-v="'+x[0]+'" aria-pressed="'+(cfg.length===x[0])+'"><b>'+Math.round(total(all[x[0]])/60)+'</b><span>min · '+x[1]+"</span></button>"}).join("")+"</div>"+
+ '<div class="pbar" style="margin-top:12px">'+phs.map(function(p){return '<i style="flex:'+byPh[p]+";--c:"+PH[p].c+'"></i>'}).join("")+'</div><div class="leg">'+phs.map(function(p){return '<span><i style="--c:'+PH[p].c+'"></i>'+PH[p].n+" <b>"+ms(byPh[p])+"</b></span>"}).join("")+"</div></div>"+
+ '<div class="card"><span class="lab">Body flags for today</span><div class="row">'+Object.keys(FLAGS).map(function(k){return '<button class="flag" data-act="flag" data-k="'+k+'" aria-pressed="'+!!cfg.flags[k]+'">'+FLAGS[k]+"</button>"}).join("")+'</div><p class="why" style="margin-top:8px">Flags add notes to the steps they affect and can add a step. Stop and adjust if anything is sharp.</p></div>'+
+ '<div class="card"><span class="lab">Where is your dial?</span><div class="seg">'+[["flat","Flat"],["dialed","Dialed"],["wired","Wired"]].map(function(x){return '<button data-act="set" data-k="dial" data-v="'+x[0]+'" aria-pressed="'+(cfg.dial===x[0])+'">'+x[1]+"</button>"}).join("")+'</div><p class="why" style="margin-top:8px">Sets your breathing step. Flat gets power breaths. Wired gets a long exhale.</p></div>'+
+ '<div class="card"><span class="lab">Readiness before (optional, 1 to 5)</span>'+rate("pre","energy","Energy")+rate("pre","focus","Focus")+rate("pre","body","Body")+"</div>"+
+ '<div class="card"><span class="lab">Your cue words</span><div class="cuegrid">'+[["c1","Cue 1"],["c2","Cue 2"],["c3","Cue 3"],["trig","Trigger action"]].map(function(x){return '<input type="text" id="cue-'+x[0]+'" data-cue="'+x[0]+'" value="'+esc(cfg.cues[x[0]])+'" aria-label="'+x[1]+'" maxlength="28">'}).join("")+"</div></div>"+
+ '<div class="card"><span class="lab">Voice and sound</span><div class="row"><button class="flag" data-act="tog" data-k="sound" aria-pressed="'+cfg.sound+'">Beeps</button><button class="flag" data-act="tog" data-k="voice" aria-pressed="'+cfg.voice+'">Voice cues</button></div></div>'+
+ '<div class="card"><span class="lab">Preview the routine</span>'+phs.map(function(p){return '<details class="ph"><summary><span class="chip" style="--c:'+PH[p].c+'">'+PH[p].n+'</span><span class="t">'+ms(byPh[p])+"</span></summary>"+
+  L.filter(function(s){return s.ph===p}).map(function(s){return '<details class="stp" style="--c:'+PH[p].c+'"><summary><span>'+esc(s.name)+'</span><span class="t">'+ms(s.dur)+'</span></summary><ul class="cues">'+stepCues(s).map(function(c){return "<li>"+esc(c)+"</li>"}).join("")+"</ul>"+stepNotes(s).map(function(n){return '<div class="note">'+esc(n)+"</div>"}).join("")+'<p class="why">'+esc(s.why)+"</p></details>"}).join("")+"</details>"}).join("")+"</div>"+
+ '<div class="startbar"><button class="btn" data-act="start">Start '+Math.round(tt/60)+" min "+(cfg.length==="rewarm"?"re-warm":"prime")+"</button></div>"}
+
+var DRILLS=[["saccade","Saccade snap","Eyes jump, thumb taps. Gets faster.","eyes"],["periph","Peripheral flash","Stare at the cross, tap the side.","eyes"],["pursuit","Pursuit tracer","Follow the dot. Head still.","eyes"],
+ ["strobe","Flicker tracker","Intermittent vision. Tap yellow.","eyes"],["farnear","Far and near","Focus switching reset.","eyes"],["stroop","Stroop sprint","Tap the ink, ignore the word.","mind"],
+ ["gonogo","Go / No-Go","Tap green, hold on red.","mind"],["breath","Breath pacer","Follows your dial.","mind"],["imagery","Imagery run","First five minutes, rehearsed.","mind"]];
+function fmtBest(k){var b=bests[k];return b?"Best "+b.val+(b.unit==="ms"?" ms":" "+b.unit):"No best yet"}
+function drillsView(){
+ var em=build("full",cfg.role,cfg.flags).filter(function(s){return s.ph==="eyes"||s.ph==="mind"});
+ return '<div class="hero"><h1>Eyes and mind</h1><p>Quick drills for the locker room, the car or the bench.</p></div>'+
+ '<div class="card"><span class="lab">Drill length</span><div class="seg">'+[30,45,60].map(function(n){return '<button data-act="dur" data-v="'+n+'" aria-pressed="'+(drillDur===n)+'">'+n+" s</button>"}).join("")+"</div></div>"+
+ '<div class="grid2">'+DRILLS.map(function(d){return '<button class="drill" style="--c:'+PH[d[3]].c+'" data-act="drill" data-v="'+d[0]+'"><h3>'+d[1]+"</h3><span>"+d[2]+"</span><em>"+(bests[d[0]]?fmtBest(d[0]):PH[d[3]].n)+"</em></button>"}).join("")+"</div>"+
+ '<div class="card" style="margin-top:12px"><span class="lab">Packs</span><div class="row"><button class="btn ghost sm" data-act="pack-em">Eyes + mind, '+Math.round(total(em)/60)+' min</button><button class="btn ghost sm" data-act="rewarm">Re-warm, 3 min</button></div></div>'}
+
+var TL=[[-1440,"Night before","Sleep first. Skip long static stretching: 15 minutes of it dulled sprints and jumps 24 hours later in young soccer players. Easy mobility is fine.","mind"],
+ [-180,"3 hours out","Familiar meal, carbs forward, light on fat and fibre. Start sipping water.","spec"],
+ [-90,"Pack and check","Brace, tape, gloves, ball, lacrosse ball, water. Charge the phone.","mob"],
+ [-60,"Arrive and read the room","Walk the court. Note the boards and rebounds, floor grip, and lighting behind each goal.","eyes"],
+ ["start","Start Prime","Phone on the bench with beeps or voice on.","raise","start"],
+ [-10,"Prime done","Gear check, two sips, keep moving.","fascia"],
+ [-6,"Bridge the gap","If more than 8 minutes will pass before kickoff, run the 3-minute re-warm. A 15-minute idle gap cut readiness in youth players.","act","rewarm"],
+ [-2,"Cue words","One long exhale, three cues, trigger.","mind"],
+ [0,"Kickoff","","spec"],["ht","Halftime","Keep layers on. Run the re-warm in the last 5 minutes.","raise","rewarm"],
+ ["post","After","Walk 5 minutes, fluids, a proper meal. Log how it felt.","fascia"]];
+function planView(){
+ var tot=total(cur())/60,k=koDate(),dayKey=new Date().toISOString().slice(0,10),chk=(store.get("chk",{})[dayKey])||{};
+ return '<div class="hero"><h1>Game-day plan</h1><p>Work back from kickoff.</p></div><div class="card" id="koCard">'+koCard()+"</div>"+
+ '<div class="card"><ol class="tl">'+TL.map(function(it,i){var o=it[0],c=it[3],when;
+  if(o==="start")o=-(Math.ceil(tot)+10);
+  if(typeof o==="number"){when=k?clockOf(o):(o<=-1440?"Day before":"T-"+Math.abs(o)+" min");if(o===0&&k)when=clockOf(0)}else when=o==="ht"?"Half time":"Full time";
+  return '<li style="--c:var(--'+c+')"><button class="ck" data-act="chk" data-v="'+i+'" aria-pressed="'+!!chk[i]+'" aria-label="Done">'+(chk[i]?"✓":"")+'</button><div><span class="when">'+when+"</span><h4>"+it[1]+"</h4>"+(it[2]?"<p>"+it[2]+"</p>":"")+
+  (it[4]==="start"?'<button class="btn sm ghost" style="margin-top:8px" data-act="start">Start now</button>':"")+(it[4]==="rewarm"?'<button class="btn sm ghost" style="margin-top:8px" data-act="rewarm">Re-warm</button>':"")+"</div></li>"}).join("")+"</ol></div>"}
+
+var SCI=[
+{t:"Order and structure",g:"mod",l:"Moderate",b:"A staged warm-up (raise, activate, mobilise, then potentiate) improved sprint and jump performance in young male soccer players compared with no warm-up and with static stretching. The sample was small and amateur, and only short-term results were measured.",a:"The routine follows that order, then adds eyes and mind before the fast work.",k:[["RAMP trial, 2025","https://pmc.ncbi.nlm.nih.gov/articles/PMC12234454/"]]},
+{t:"Dynamic beats static",g:"strong",l:"Strong",b:"A network meta-analysis found dynamic stretching improved countermovement jump height by about 1.6 cm and sprint time by about 0.08 s, while static stretching made sprints about 0.07 s slower. In 16 young soccer players, 15 minutes of static stretching hurt sprints and jumps 24 hours later.",a:"No long static holds anywhere. Every stretch moves or pauses for two seconds.",k:[["Net meta-analysis","https://pubmed.ncbi.nlm.nih.gov/37644585/"],["24-hour study","https://pubmed.ncbi.nlm.nih.gov/23615481/"]]},
+{t:"Injury-prevention warm-ups",g:"mod",l:"Moderate",b:"Randomised-trial meta-analyses report roughly a quarter to a third fewer injuries with FIFA 11+ than with usual warm-ups, and about a third fewer ankle injuries. A 2022 analysis using prediction intervals called the overall effect uncertain, so benefits vary with team and adherence.",a:"Single-leg balance, glute and hamstring activation, planks and controlled landings come from this work.",k:[["11+ meta-analysis","https://pubmed.ncbi.nlm.nih.gov/28087568/"],["Ankle injuries","https://pmc.ncbi.nlm.nih.gov/articles/PMC12371935"],["Uncertain-effect review","https://link.springer.com/10.1007/s40279-022-01797-7"]]},
+{t:"Indoor and futsal injuries",g:"emerging",l:"Emerging",b:"In a community futsal study the ankle (25%), head (22%) and knee (17%) were the most injured sites. A 2024 review of 14 studies found structured warm-ups, balance work and targeted strength work promising. A futsal-specific warm-up showed early promise when teams did it consistently.",a:"Ankle, knee and landing work appear in every phase.",k:[["Futsal review, 2024","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11275960/"],["Futsal FastStart thesis","https://openrepository.aut.ac.nz/items/5beacbab-7b30-4c98-95f0-05efca7c344f"]]},
+{t:"Goalkeepers",g:"mod",l:"Moderate",b:"FIFA publishes a goalkeeper-specific warm-up and a shoulder-injury programme, because keepers carry more shoulder risk than outfield players. Keepers also outperform other players in anticipation and reaction tasks.",a:"Steps add shoulder prep, reaction catches and a dive progression.",k:[["FIFA keeper warm-up","https://inside.fifa.com/en/news/a-goalkeeper-s-guide-to-warming-up"],["Shoulder programme","https://dovepress.com/shoulder-injuries-in-soccer-goalkeepers-review-and-development-of-a-fi-peer-reviewed-article-OAJSM"]]},
+{t:"Foam rolling",g:"mod",l:"Small effect",b:"Pre-exercise rolling gave a small range gain (about 4%), a tiny sprint gain (0.7%) and no meaningful change in jumping. Rolling and stretching raise range by similar amounts.",a:"Rolling is capped at about a minute and is optional.",k:[["Rolling meta-analysis","https://pubmed.ncbi.nlm.nih.gov/31024339/"],["Roll vs stretch","https://pubmed.ncbi.nlm.nih.gov/35298696/"]]},
+{t:"Fascia",g:"emerging",l:"Emerging",b:"Fascia-training principles favour elastic bounce, a preparatory counter-movement, slow dynamic stretching and body awareness. Real adaptation takes 6 to 24 months of once or twice weekly work. Evidence for an acute fascial change from a warm-up is thin, so be sceptical of claims about releasing it.",a:"The Fascia block uses those principles plus the evidence for dynamic work. It is tissue prep, not a proven fascial effect.",k:[["Schleip training principles","https://pubmed.ncbi.nlm.nih.gov/23294691/"]]},
+{t:"Eyes",g:"thin",l:"Thin",b:"Classic eye-muscle sports vision exercises are largely discredited, while perceptual training does better. Stroboscopic training improved reaction time, hand-eye coordination and agility in a 2025 review of 14 studies, with the best dose at 1 to 6 weeks, 1 to 2 sessions a week, about 10 minutes. Saccade programmes improved precision in young footballers. These are training effects over weeks, not proof of an acute warm-up boost.",a:"The eye block is a short primer. If it helps you, the weekly drills on the Drills tab are where gains would come from.",k:[["Strobe meta-analysis","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12665768/"],["Strobe review","https://link.springer.com/article/10.1186/s13102-025-01459-x"],["Football vision training","https://iris.unife.it/retrieve/f16bbda3-3e29-4eb1-8444-bc9a30382d70/Piva%20T_BMC%202025%20%281%29.pdf"]]},
+{t:"Cognitive priming",g:"emerging",l:"Emerging",b:"In a football study, a warm-up that included cognitive tasks improved Stroop, passing and agility scores straight afterwards. A 2025 review describes a Goldilocks dose: short to medium bursts help, long ones can tire you. Mental fatigue hurts attention and decisions in soccer.",a:"Two 30 to 45 second tasks, nothing long.",k:[["Football cognitive warm-up","https://www.mdpi.com/2075-4663/13/12/416"],["Goldilocks review","https://www.mdpi.com/2076-3425/15/3/235"]]},
+{t:"Breathing and routines",g:"emerging",l:"Mixed",b:"Slow breathing with a longer exhale raised vagal activity in athletes, but in another study perceived stress rose right after slow breathing, so people differ. A 2021 meta-analysis of 112 studies supports pre-performance routines.",a:"Your dial picks the breathing. Rehearse it in training before trusting it in a game.",k:[["Exhale length study","https://mdpi-res.com/d_attachment/sustainability/sustainability-13-07775/article_deploy/sustainability-13-07775-v3.pdf"],["Mixed result","https://pmc.ncbi.nlm.nih.gov/articles/PMC8296389"],["Preparatory routines","https://pmc.ncbi.nlm.nih.gov/articles/PMC9374066"]]},
+{t:"Timing and re-warm",g:"mod",l:"Moderate",b:"After warm-up, muscle and core temperature drift down. A 15-minute rest cut sprint, jump and vigilance in youth players. Plyometric and repeated direction-change re-warms held jump and sprint output 12 minutes later, while an eccentric re-warm hurt jumping. Heavy squats near 80% of max helped pros in one study, but that is impractical here and the mechanism is debated.",a:"The routine ends with light jumps and sprints, the Plan tab flags the gap, and Re-warm uses plyometrics and direction changes.",k:[["15-minute rest","https://pubmed.ncbi.nlm.nih.gov/35349981/"],["Re-warm options","https://pmc.ncbi.nlm.nih.gov/articles/PMC5491134"],["Potentiation intensity","https://pmc.ncbi.nlm.nih.gov/articles/PMC6563413/"]]}];
+function scienceView(){
+ return '<div class="hero"><h1>The evidence</h1><p>What each block rests on, and how sure it is.</p></div>'+
+ SCI.map(function(s){return '<div class="card sci g-'+s.g+'"><span class="chip" style="--c:var(--c)">'+s.l+"</span><h3>"+s.t+"</h3><p>"+s.b+'</p><p class="app-line"><b>In the app:</b> '+s.a+"</p><div>"+s.k.map(function(x){return '<a href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+x[0]+"</a>"}).join("")+"</div></div>"}).join("")+
+ '<div class="card"><span class="lab">Caveats</span><p class="why">Most trials are small and use male amateur or youth players. Results are averages. No study tested this exact stack, so the combined routine is a synthesis. Try it in training before a game. This is not medical advice.</p></div>'}
+
+function logView(){
+ var L=logs.slice().reverse();function avg(k){var d=logs.filter(function(l){return l.pre&&l.post&&l.pre[k]&&l.post[k]}).map(function(l){return l.post[k]-l.pre[k]});return d.length?mean(d):null}
+ var st=["energy","focus","body"].map(function(k){var a=avg(k);return a===null?"":k+' <b class="'+(a>=0?"up":"down")+'">'+(a>=0?"+":"")+a.toFixed(1)+"</b>"}).filter(Boolean).join(" · ");
+ return '<div class="hero"><h1>Session log</h1><p>'+logs.length+" saved"+(st?". Average change: "+st:"")+"</p></div>"+
+ '<div class="card">'+(L.length?L.map(function(l){var d=new Date(l.ts),dl=l.pre&&l.post&&l.pre.energy&&l.post.energy?l.post.energy-l.pre.energy:null;
+  return '<div class="logitem"><div><b>'+d.toLocaleDateString([],{month:"short",day:"numeric"})+" "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+'</b><p class="why">'+l.len+" · "+"Keeper"+" · "+l.mins+" min · dial "+l.dial+"</p></div><div>"+(l.post&&l.post.energy?"E "+(l.pre&&l.pre.energy?l.pre.energy+"→":"")+l.post.energy+"<br>F "+(l.pre&&l.pre.focus?l.pre.focus+"→":"")+l.post.focus:"")+"</div></div>"}).join(""):'<p class="why">Nothing yet. Finish a full or quick prime and save it.</p>')+"</div>"+
+ (L.length?'<div class="row"><button class="btn ghost sm" data-act="copycsv">Copy CSV</button><button class="btn ghost sm" data-act="clearlog" id="clr">Clear log</button></div><textarea id="csvOut" rows="4" hidden style="width:100%;margin-top:10px;background:var(--surf);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>':"")}
+
+function render(){
+ var v={prime:primeView,drills:drillsView,plan:planView,science:scienceView,log:logView}[tab]();
+ $("#view").innerHTML=v;
+ $("#nav").innerHTML=TABS.map(function(t){return '<button data-act="tab" data-v="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':"")+'><svg viewBox="0 0 24 24">'+ICON[t[0]]+"</svg>"+t[1]+"</button>"}).join("")}
+
+/* ---------- actions ---------- */
+var ACT={
+ tab:function(b){tab=b.dataset.v;render();window.scrollTo(0,0)},
+ set:function(b){cfg[b.dataset.k]=b.dataset.v;store.set(b.dataset.k,cfg[b.dataset.k]);render()},
+ flag:function(b){cfg.flags[b.dataset.k]=!cfg.flags[b.dataset.k];store.set("flags",cfg.flags);render()},
+ tog:function(b){cfg[b.dataset.k]=!cfg[b.dataset.k];store.set(b.dataset.k,cfg[b.dataset.k]);render()},
+ dur:function(b){drillDur=+b.dataset.v;render()},
+ rate:function(b){var w=b.dataset.w,k=b.dataset.k,v=+b.dataset.v;if(w==="pre"){cfg.pre[k]=v;render()}else{R.post[k]=v;$$('[data-w="post"][data-k="'+k+'"]').forEach(function(x){x.setAttribute("aria-pressed",+x.dataset.v===v)})}},
+ start:function(){var L=cur();startRun(cfg.length==="rewarm"?"rewarm":"routine",L,{len:cfg.length})},
+ rewarm:function(){startRun("rewarm",build("rewarm",cfg.role,cfg.flags),{len:"rewarm"})},
+ "pack-em":function(){startRun("pack",build("full",cfg.role,cfg.flags).filter(function(s){return s.ph==="eyes"||s.ph==="mind"}),{len:"eyes+mind"})},
+ drill:function(b){var d=DRILLS.filter(function(x){return x[0]===b.dataset.v})[0],s=STEPS.filter(function(x){return x.game===d[0]})[0];
+  var o={id:"d",ph:d[3],name:d[1],dur:drillDur,game:d[0],cues:s?s.cues:[d[2]],why:s?s.why:"",role:null};startRun("drill",[o],{drill:d[0]})},
+ "r-again":function(){var s=R.steps[0],m=R.meta;startRun("drill",[s],m)},
+ "r-close":function(){closeRun()},
+ "r-end":function(){$("#rConf").hidden=false;if(R)setPause(true)},
+ "r-keep":function(){$("#rConf").hidden=true;setPause(false)},
+ "r-quit":function(){closeRun()},
+ "r-prev":function(){if(R)enter(R.el>3?R.i:R.i-1)},
+ "r-next":function(){if(R)enter(R.i+1)},
+ "r-pause":function(){if(R)setPause(!R.paused)},
+ "r-save":function(){
+  if(R.mode==="routine"){var e={ts:Date.now(),len:R.meta.len,role:cfg.role,flags:JSON.parse(JSON.stringify(cfg.flags)),dial:cfg.dial,mins:Math.max(1,Math.round(R.spent/60)),pre:JSON.parse(JSON.stringify(cfg.pre)),post:R.post};
+   logs.push(e);store.set("log",logs);cfg.pre={energy:0,focus:0,body:0};toast("Saved to log")}
+  closeRun()},
+ chk:function(b){var all=store.get("chk",{}),k=new Date().toISOString().slice(0,10);all[k]=all[k]||{};all[k][b.dataset.v]=!all[k][b.dataset.v];store.set("chk",all);b.setAttribute("aria-pressed",!!all[k][b.dataset.v]);b.textContent=all[k][b.dataset.v]?"✓":""},
+ copycsv:function(){var rows=[["date","length","role","dial","mins","energy_pre","energy_post","focus_pre","focus_post","body_pre","body_post"]].concat(logs.map(function(l){var p=l.pre||{},q=l.post||{};return [new Date(l.ts).toISOString(),l.len,l.role,l.dial,l.mins,p.energy||"",q.energy||"",p.focus||"",q.focus||"",p.body||"",q.body||""]}));
+  var csv=rows.map(function(r){return r.join(",")}).join("\n"),ta=$("#csvOut");ta.hidden=false;ta.value=csv;ta.select();
+  try{navigator.clipboard.writeText(csv).then(function(){toast("CSV copied")}).catch(function(){toast("Select and copy the text")})}catch(e){toast("Select and copy the text")}},
+ clearlog:function(b){if(b.dataset.s){logs=[];store.set("log",logs);render();return}b.dataset.s=1;b.textContent="Tap again to clear"}
+};
+document.addEventListener("click",function(e){var t=e.target.closest("[data-act]");if(t&&ACT[t.dataset.act])ACT[t.dataset.act](t,e)});
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.bind==="kickoff"){cfg.kickoff=t.value;store.set("kickoff",cfg.kickoff);render()}});
+document.addEventListener("input",function(e){var t=e.target;if(t.dataset&&t.dataset.cue){cfg.cues[t.dataset.cue]=t.value;store.set("cues",cfg.cues)}});
+document.addEventListener("keydown",function(e){if(!R||R.done)return;if(e.code==="Space"){e.preventDefault();setPause(!R.paused)}else if(e.key==="ArrowRight")enter(R.i+1);else if(e.key==="ArrowLeft")enter(R.i-1)});
+setInterval(function(){if(!R&&(tab==="prime"||tab==="plan")){var c=$("#koCard");if(c&&document.activeElement&&document.activeElement.id!=="kickoff")c.innerHTML=koCard()}},30000);
+window.GDP={next:function(){enter(R.i+1)},state:function(){return R},build:build};
+
+var hot=window.claude&&window.claude.hot;
+function boot(d){if(d&&d.cfg){["length","dial"].forEach(function(k){if(d.cfg[k])cfg[k]=d.cfg[k]})}render()}
+if(hot&&hot.snapshot)hot.snapshot(function(){return {tab:tab,cfg:{length:cfg.length,dial:cfg.dial}}});
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
