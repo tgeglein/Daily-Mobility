@@ -200,7 +200,7 @@ var cfg={
  flags:store.get("flags",{back:false,calf:false,knee:false}),
  dial:store.get("dial","dialed"),kickoff:store.get("kickoff",""),
  cues:store.get("cues",{c1:"Loud",c2:"Set and split",c3:"Eyes on the hips",trig:"Glove clap"}),
- sound:store.get("sound",true),voice:store.get("voice",false),
+ tools:store.get("tools",{}),sound:store.get("sound",true),voice:store.get("voice",false),
  pre:{energy:0,focus:0,body:0}
 };
 var tab="prime",drillDur=45;
@@ -229,13 +229,16 @@ var STEPS=[
 {id:"r4",ph:"raise",name:"Shoulder circles and cross-body swings",d:[30,null],
  cues:["Big arm circles forward and back, 10 each way","Cross-body hug and open, 10 reps","Spread and curl the fingers"],
  why:"Keepers carry a heavy shoulder load. FIFA's goalkeeper warm-up and its shoulder programme both go general first, then shoulder prep."},
-{id:"f1",ph:"fascia",name:"Foot and calf ball roll",d:[60,null],sides:true,equip:"Lacrosse or golf ball",
- cues:["Slow roll from arch to heel. Pause on tender spots and breathe","Pressure about 5 out of 10, never sharp","Finish with five steps and notice the floor"],
- why:"The sole, calf and hamstring are often treated as one fascial line. Rolling raises range of motion about as much as stretching does, with no clear hit to power.",
- fn:{calf:"Add 15 seconds along the calf belly and the soleus edge with the ball. Skip anything sharp."}},
-{id:"f2",ph:"fascia",name:"Roller sweep",d:[60,null],equip:"Foam roller (optional)",
+{id:"f1",ph:"fascia",name:"Foot and calf wake-up",d:[60,null],sides:true,
+ cues:["Toe spreads, then short-foot: draw the ball of the foot toward the heel, 10 reps","Slow heel-to-toe rocks, 10 reps","Ankle circles, 5 each way"],
+ why:"The sole, calf and hamstring are often treated as one fascial line. Rolling raises range about as much as stretching does, with no clear hit to power. With no tool, the goal is the same: wake the sole and calf up.",
+ vars:[{t:["ball"],name:"Foot and calf ball roll",equip:"Lacrosse, golf or massage ball",cues:["Slow roll from arch to heel. Pause on tender spots and breathe","Pressure about 5 out of 10, never sharp","Finish with five steps and notice the floor"]},
+ {t:["roller"],name:"Foot and calf roller",equip:"Roller",cues:["Seated, roll the sole of the foot slowly over the roller, 15 seconds","Then roll the calf: 20 seconds, cross the other ankle over for more load","Finish with five steps and notice the floor"]}],
+ fn:{calf:"Add 15 seconds along the calf belly and the soleus edge. Skip anything sharp."}},
+{id:"f2",ph:"fascia",name:"Roller sweep",d:[60,null],equip:"Foam or muscle roller",req:["roller","ball"],
  cues:["Calves, quads, then glutes and outer hip: about 15 seconds each","Slow passes. Stop and breathe on tender spots","Keep it to a minute in total"],
  why:"Across 14 studies, rolling before exercise gave a small range gain (about 4%) and almost no change in jumping or sprinting. Treat it as a primer and cap it.",
+ vars:[{t:["ball"],x:["roller"],name:"Ball sweep",equip:"Lacrosse or massage ball",cues:["Against a wall, lean glute and outer hip onto the ball, 15 seconds each side","Then upper back, either side of the spine, 15 seconds each","Small slow movements. Skip the lower back"]}],
  fn:{back:"Hips, glutes and upper back only. Do not roll the lower back."}},
 {id:"f3",ph:"fascia",name:"Long-chain reach lunge",d:[60,45],sides:true,
  cues:["Long lunge, rotate toward the front leg, reach the top arm to the ceiling","Feel one line from back foot to opposite hand","Five or six slow reps per side. Exhale on the rotation"],
@@ -247,6 +250,7 @@ var STEPS=[
 {id:"f5",ph:"fascia",name:"Elastic pogo bounces",d:[30,30],
  cues:["Stiff ankles, soft knees, quick ground contact","Two sets of about 12 bounces with a breath between","Think spring, not jump. Land quietly"],
  why:"Tendon and fascia store and return energy through fast stretch-shorten cycles. Short pogo sets wake that spring up.",
+ vars:[{t:["rope"],name:"Rope bounces",equip:"Jump rope",cues:["Two-foot rope bounces, ankles stiff, tiny hops","Two sets of about 20 seconds with 10 seconds rest","Quiet landings, tall posture"]}],
  fn:{calf:"Half height. Stop the set if the calf tightens."}},
 {id:"m1",ph:"mobilise",name:"Leg swings",d:[60,40],sides:true,
  cues:["Hold a wall: 10 front-to-back swings, then 10 side-to-side","Swing from the hip and keep the torso still","Add range only as far as it feels free"],
@@ -276,11 +280,13 @@ var STEPS=[
  cues:["Opposite arm and leg reach long with a three-second hold","Level hips and neutral spine. Picture a glass of water on your low back","Four to six reps per side"],
  why:"Anti-rotation trunk control sets the base your dives and kicks are thrown from."},
 {id:"a3",ph:"activate",name:"Side plank",d:[40,30],sides:true,
- cues:["Elbow under shoulder, hips stacked. Ribs and hips lift as one","Drop the lower knee if you cannot hold neutral","About 20 seconds per side. Option: top leg on a ball or bench (Copenhagen)"],
- why:"The Copenhagen version raised hip adduction strength in an 11+ trial, and low adductor strength is a risk factor for groin injury."},
+ cues:["Elbow under shoulder, hips stacked. Ribs and hips lift as one","Drop the lower knee if you cannot hold neutral","About 20 seconds per side"],
+ why:"The Copenhagen version raised hip adduction strength in an 11+ trial, and low adductor strength is a risk factor for groin injury.",
+ vars:[{t:["bench"],name:"Copenhagen side plank",equip:"Bench, box or chair",cues:["Top leg on the bench, bottom leg tucked or hovering","Lift the hips until the body is straight. 15 to 20 seconds per side","Drop to a knee-supported version if you cannot stay level"]}]},
 {id:"a4",ph:"activate",name:"Lateral mini-squat walk",d:[30,null],
- cues:["Quarter-squat with feet shoulder-width, step sideways and keep tension","Use a mini-band above the knees if you have one","10 steps each way"],
+ cues:["Quarter-squat with feet shoulder-width, step sideways and keep tension","Push the knees gently out, as if a band were there","10 steps each way"],
  why:"Glute medius keeps the knee tracking over the foot when you plant and cut.",
+ vars:[{t:["band"],equip:"Mini-band",cues:["Mini-band just above the knees, quarter-squat","Step sideways, keep tension and knees over the second toe","10 steps each way"]}],
  fn:{knee:"Knee tracks over the second toe. No collapse inward."}},
 {id:"a5",ph:"activate",name:"Single-leg balance and reach",d:[40,null],sides:true,
  cues:["Soft knee, tripod foot (big toe, little toe, heel)","Reach the free foot forward, to the side, then behind","Second half: close the eyes for 3 seconds at a time"],
@@ -303,6 +309,9 @@ var STEPS=[
 {id:"e5",ph:"eyes",name:"Flicker tracker",d:[30,null],game:"strobe",
  cues:["The ball is visible only part of the time. Predict where it goes","Tap anywhere when it flashes yellow","Soft focus on the whole screen"],
  why:"Stroboscopic training (intermittent vision, usually with special eyewear) improved reaction time and agility in a 2025 review of 14 studies. This on-screen version is a crude stand-in, so treat it as a primer."},
+{id:"eS",ph:"eyes",name:"Strobe-glasses catches",d:[45,null],toolOnly:["strobe"],equip:"Strobe glasses",
+ cues:["Glasses on a slow setting. Catch tosses from a wall or partner, standing still","Two-hand catches first, then one hand","Take them off between rounds. Never wear them while running or diving"],
+ why:"Stroboscopic training improved reaction time and agility in a 2025 review of 14 studies. The gains come from weeks of training, so this is a primer."},
 {id:"n1",ph:"mind",name:"Breath: set the dial",d:[70,50],game:"breath",
  cues:["Wired: long slow exhale. Dialed: smooth and even. Flat: sharp power breaths","Shoulders soft, jaw loose","Say your first cue word on the last exhale"],
  why:"A longer exhale than inhale raised vagal activity in athletes, though felt calm varies from person to person. Rehearse it before game day."},
@@ -312,6 +321,9 @@ var STEPS=[
 {id:"n3",ph:"mind",name:"Go / No-Go",d:[30,30],game:"gonogo",
  cues:["Tap green. Never tap red","Do not guess early. Wait for the signal","This is the patience of a good set position"],
  why:"Trains response inhibition: committing only when the cue is real."},
+{id:"nP",ph:"mind",name:"Partner call-outs",d:[40,null],toolOnly:["partner"],equip:"Partner",game:null,
+ cues:["Partner shows or calls a colour and a number. Colour means shuffle left or right, number means claps or jumps","Change the rule halfway","Stay loose and react. Do not guess"],
+ why:"Dual tasks put a decision inside a movement, which is how the game feels. Keep them short."},
 {id:"n4",ph:"mind",name:"First five minutes imagery",d:[60,40],game:"imagery",
  cues:["See it, hear it, feel the floor under you","Use the real court you are about to play on","Rehearse the first touch going well"],
  why:"A 2021 meta-analysis of 112 studies supports pre-performance routines. Imagery with specific cues beats vague positivity."},
@@ -325,13 +337,16 @@ var STEPS=[
 {id:"s2",ph:"specific",name:"Jump primer",d:[45,30],
  cues:["Three countermovement jumps, two short broad jumps, one max vertical","Stick every landing, hips back, knees tracking","Rest 20 to 30 seconds between efforts. No fatigue"],
  why:"Short plyometric sets can lift jump and sprint output for several minutes. Squats near 80% of max worked best in one soccer study, but that needs a rack and the mechanism is debated."},
-{id:"s3",ph:"specific",name:"Reactive change of direction",d:[45,30],
- cues:["Partner points or you pick a random cone: sprint 3 m, plant, redirect","Penultimate step low, outside foot planted under the hip","Mix in a drop-step each way"],
+{id:"s3",ph:"specific",name:"Shadow cuts",d:[45,30],
+ cues:["Pick a court line at random: sprint 3 m, plant, redirect to another","Penultimate step low, outside foot planted under the hip","Mix in a drop-step each way"],
  why:"Repeated direction changes and plyometrics held jump and sprint output best when players had to wait before the match.",
+ vars:[{t:["partner"],name:"Reactive change of direction",equip:"Partner",cues:["Partner points or calls the direction: sprint 3 m, plant, redirect","Penultimate step low, outside foot planted under the hip","Mix in a drop-step each way"]}],
  fn:{knee:"Plant and cut at about 80%. Save the full-speed cuts for the game."}},
-{id:"s4",ph:"specific",name:"Reaction catches",d:[60,45],role:"gk",
- cues:["Tennis ball off a wall: catch the rebound one hand, then the other","Partner feeds low, mid, high from 4 m. Hands first, then feet set","Call KEEPER loud on every touch"],
- why:"Keepers react faster than non-soccer players in choice tasks. This primes the same loop with a real ball."},
+{id:"s4",ph:"specific",name:"Hands and feet quickness",d:[60,45],role:"gk",
+ cues:["Self-toss a ball above, behind and to the side, then catch one-handed","Fast feet between catches in 10 second bursts","Call KEEPER loud on every touch"],
+ why:"Keepers react faster than non-soccer players in choice tasks. This primes the same loop with a real ball.",
+ vars:[{t:["partner"],name:"Reaction catches",equip:"Partner",cues:["Partner feeds low, mid, high from 4 m. Hands first, then feet set","Add a tennis or reaction ball once you are sharp","Call KEEPER loud on every touch"]},
+ {t:["tennis"],name:"Wall reaction catches",equip:"Tennis or reaction ball",cues:["Ball off a wall from 2 to 3 m: catch the rebound one hand, then the other","Mix in a bounce off the floor first for an unpredictable rebound","Call KEEPER loud on every touch"]}]},
 {id:"s5",ph:"specific",name:"Dive progression",d:[60,45],role:"gk",
  cues:["Knee-down save, then hip-first low dive, then full extension. Both sides","Land on the meaty side of shoulder and hip, never hand or elbow","Gloves on and brace set, as in the game"],
  why:"Dives load ankle, knee and hip at high power. Ramping range and speed lets the joints meet it before the game does.",
@@ -468,9 +483,11 @@ GAMES.cues=function(el,ctx){
 /* ---------- routine + runner ---------- */
 function build(len,role,flags){
  var i=len==="full"?0:len==="quick"?1:2,src=len==="rewarm"?REWARM:STEPS;
- var list=src.filter(function(s){return (!s.role||s.role===role)&&(!s.flagOnly||flags[s.flagOnly])&&s.d[i]!=null});
+ var own=function(a){return a.some(function(k){return cfg.tools[k]})};
+ var list=src.filter(function(s){return (!s.role||s.role===role)&&(!s.flagOnly||flags[s.flagOnly])&&s.d[i]!=null&&(!s.toolOnly||own(s.toolOnly))&&(!s.req||own(s.req))});
  if(len!=="rewarm")list=list.map(function(s,n){return {s:s,n:n}}).sort(function(a,b){return ORDER.indexOf(a.s.ph)-ORDER.indexOf(b.s.ph)||a.n-b.n}).map(function(x){return x.s});
- return list.map(function(s){var o={};for(var k in s)o[k]=s[k];o.dur=s.d[i];return o});
+ return list.map(function(s){var o={};for(var k in s)o[k]=s[k];o.dur=s.d[i];
+  (s.vars||[]).some(function(v){if(own(v.t)&&!(v.x&&own(v.x))){for(var k in v)if(k!=="t"&&k!=="x")o[k]=v[k];return true}return false});return o});
 }
 function total(list){return list.reduce(function(a,s){return a+s.dur},0)}
 function ms(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+("0"+sec%60).slice(-2)}
@@ -573,6 +590,7 @@ function primeView(){
  '<div class="card"><span class="lab">Length</span><div class="lens">'+[["full","Full"],["quick","Quick"],["rewarm","Re-warm"]].map(function(x){return '<button data-act="set" data-k="length" data-v="'+x[0]+'" aria-pressed="'+(cfg.length===x[0])+'"><b>'+Math.round(total(all[x[0]])/60)+'</b><span>min · '+x[1]+"</span></button>"}).join("")+"</div>"+
  '<div class="pbar" style="margin-top:12px">'+phs.map(function(p){return '<i style="flex:'+byPh[p]+";--c:"+PH[p].c+'"></i>'}).join("")+'</div><div class="leg">'+phs.map(function(p){return '<span><i style="--c:'+PH[p].c+'"></i>'+PH[p].n+" <b>"+ms(byPh[p])+"</b></span>"}).join("")+"</div></div>"+
  '<div class="card"><span class="lab">Body flags for today</span><div class="row">'+Object.keys(FLAGS).map(function(k){return '<button class="flag" data-act="flag" data-k="'+k+'" aria-pressed="'+!!cfg.flags[k]+'">'+FLAGS[k]+"</button>"}).join("")+'</div><p class="why" style="margin-top:8px">Flags add notes to the steps they affect and can add a step. Stop and adjust if anything is sharp.</p></div>'+
+ '<div class="card"><span class="lab">Tools in your bag</span><div class="row">'+Object.keys(TOOLS).map(function(k){return '<button class="flag" data-act="tool" data-k="'+k+'" aria-pressed="'+!!cfg.tools[k]+'">'+TOOLS[k]+"</button>"}).join("")+'</div><p class="why" style="margin-top:8px">Steps swap to match what you have, and a step drops out if it needs a tool you left home. No tools still gives a full routine.</p></div>'+
  '<div class="card"><span class="lab">Where is your dial?</span><div class="seg">'+[["flat","Flat"],["dialed","Dialed"],["wired","Wired"]].map(function(x){return '<button data-act="set" data-k="dial" data-v="'+x[0]+'" aria-pressed="'+(cfg.dial===x[0])+'">'+x[1]+"</button>"}).join("")+'</div><p class="why" style="margin-top:8px">Sets your breathing step. Flat gets power breaths. Wired gets a long exhale.</p></div>'+
  '<div class="card"><span class="lab">Readiness before (optional, 1 to 5)</span>'+rate("pre","energy","Energy")+rate("pre","focus","Focus")+rate("pre","body","Body")+"</div>"+
  '<div class="card"><span class="lab">Your cue words</span><div class="cuegrid">'+[["c1","Cue 1"],["c2","Cue 2"],["c3","Cue 3"],["trig","Trigger action"]].map(function(x){return '<input type="text" id="cue-'+x[0]+'" data-cue="'+x[0]+'" value="'+esc(cfg.cues[x[0]])+'" aria-label="'+x[1]+'" maxlength="28">'}).join("")+"</div></div>"+
@@ -581,6 +599,7 @@ function primeView(){
   L.filter(function(s){return s.ph===p}).map(function(s){return '<details class="stp" style="--c:'+PH[p].c+'"><summary><span>'+esc(s.name)+'</span><span class="t">'+ms(s.dur)+'</span></summary><ul class="cues">'+stepCues(s).map(function(c){return "<li>"+esc(c)+"</li>"}).join("")+"</ul>"+stepNotes(s).map(function(n){return '<div class="note">'+esc(n)+"</div>"}).join("")+'<p class="why">'+esc(s.why)+"</p></details>"}).join("")+"</details>"}).join("")+"</div>"+
  '<div class="startbar"><button class="btn" data-act="start">Start '+Math.round(tt/60)+" min "+(cfg.length==="rewarm"?"re-warm":"prime")+"</button></div>"}
 
+var TOOLS={ball:"Lacrosse or massage ball",roller:"Foam or muscle roller",band:"Mini-band",tennis:"Tennis or reaction ball",rope:"Jump rope",bench:"Bench, box or chair",partner:"Partner",strobe:"Strobe glasses"};
 var DRILLS=[["saccade","Saccade snap","Eyes jump, thumb taps. Gets faster.","eyes"],["periph","Peripheral flash","Stare at the cross, tap the side.","eyes"],["pursuit","Pursuit tracer","Follow the dot. Head still.","eyes"],
  ["strobe","Flicker tracker","Intermittent vision. Tap yellow.","eyes"],["farnear","Far and near","Focus switching reset.","eyes"],["stroop","Stroop sprint","Tap the ink, ignore the word.","mind"],
  ["gonogo","Go / No-Go","Tap green, hold on red.","mind"],["breath","Breath pacer","Follows your dial.","mind"],["imagery","Imagery run","First five minutes, rehearsed.","mind"]];
@@ -608,7 +627,8 @@ function planView(){
  '<div class="card"><ol class="tl">'+TL.map(function(it,i){var o=it[0],c=it[3],when;
   if(o==="start")o=-(Math.ceil(tot)+10);
   if(typeof o==="number"){when=k?clockOf(o):(o<=-1440?"Day before":"T-"+Math.abs(o)+" min");if(o===0&&k)when=clockOf(0)}else when=o==="ht"?"Half time":"Full time";
-  return '<li style="--c:var(--'+c+')"><button class="ck" data-act="chk" data-v="'+i+'" aria-pressed="'+!!chk[i]+'" aria-label="Done">'+(chk[i]?"✓":"")+'</button><div><span class="when">'+when+"</span><h4>"+it[1]+"</h4>"+(it[2]?"<p>"+it[2]+"</p>":"")+
+  var extra=it[1]==="Pack and check"?" Tools today: "+(Object.keys(TOOLS).filter(function(k){return cfg.tools[k]}).map(function(k){return TOOLS[k].toLowerCase()}).join(", ")||"none selected")+".":"";
+  return '<li style="--c:var(--'+c+')"><button class="ck" data-act="chk" data-v="'+i+'" aria-pressed="'+!!chk[i]+'" aria-label="Done">'+(chk[i]?"✓":"")+'</button><div><span class="when">'+when+"</span><h4>"+it[1]+"</h4>"+((it[2]||extra)?"<p>"+it[2]+extra+"</p>":"")+
   (it[4]==="start"?'<button class="btn sm ghost" style="margin-top:8px" data-act="start">Start now</button>':"")+(it[4]==="rewarm"?'<button class="btn sm ghost" style="margin-top:8px" data-act="rewarm">Re-warm</button>':"")+"</div></li>"}).join("")+"</ol></div>"}
 
 var SCI=[
@@ -645,6 +665,7 @@ function render(){
 var ACT={
  tab:function(b){tab=b.dataset.v;render();window.scrollTo(0,0)},
  set:function(b){cfg[b.dataset.k]=b.dataset.v;store.set(b.dataset.k,cfg[b.dataset.k]);render()},
+ tool:function(b){cfg.tools[b.dataset.k]=!cfg.tools[b.dataset.k];store.set("tools",cfg.tools);render()},
  flag:function(b){cfg.flags[b.dataset.k]=!cfg.flags[b.dataset.k];store.set("flags",cfg.flags);render()},
  tog:function(b){cfg[b.dataset.k]=!cfg[b.dataset.k];store.set(b.dataset.k,cfg[b.dataset.k]);render()},
  dur:function(b){drillDur=+b.dataset.v;render()},
